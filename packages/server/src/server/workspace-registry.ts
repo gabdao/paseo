@@ -39,6 +39,12 @@ const PersistedProjectRecordSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
+  // The project group (project-groups.ts) the user put this project in. Null means none.
+  groupId: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
   // Identifies the project's stored custom icon; null means automatic.
   customIconRevision: z
     .string()
@@ -911,6 +917,7 @@ export function createPersistedProjectRecord(input: {
   kind: PersistedProjectKind;
   displayName: string;
   customName?: string | null;
+  groupId?: string | null;
   projectKey?: string | null;
   customIconRevision?: string | null;
   createdAt: string;
@@ -920,6 +927,7 @@ export function createPersistedProjectRecord(input: {
   return PersistedProjectRecordSchema.parse({
     ...input,
     customName: input.customName ?? null,
+    groupId: input.groupId ?? null,
     projectKey: input.projectKey ?? null,
     customIconRevision: input.customIconRevision ?? null,
     archivedAt: input.archivedAt ?? null,

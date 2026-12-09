@@ -1213,6 +1213,42 @@ export const ProjectRenameRequestSchema = z.object({
   requestId: z.string(),
 });
 
+// A project group gathers several projects (repositories) of one host under a name the user
+// chose. It exists on its own, so it can be made before any project is put in it.
+export const ProjectGroupSchema = z.object({
+  groupId: z.string(),
+  name: z.string(),
+  createdAt: z.string(),
+});
+
+export const ProjectGroupListRequestSchema = z.object({
+  type: z.literal("project.group.list.request"),
+  requestId: z.string(),
+});
+
+// Without a groupId it makes a group; with one it renames that group.
+export const ProjectGroupSaveRequestSchema = z.object({
+  type: z.literal("project.group.save.request"),
+  groupId: z.string().optional(),
+  name: z.string(),
+  requestId: z.string(),
+});
+
+// Deleting a group takes its projects out of it; the projects themselves stay.
+export const ProjectGroupDeleteRequestSchema = z.object({
+  type: z.literal("project.group.delete.request"),
+  groupId: z.string(),
+  requestId: z.string(),
+});
+
+// Puts a project in a group, or takes it out of its group with null.
+export const ProjectGroupSetRequestSchema = z.object({
+  type: z.literal("project.group.set.request"),
+  projectId: z.string(),
+  groupId: z.string().nullable(),
+  requestId: z.string(),
+});
+
 export const ProjectIconSetRequestSchema = z.object({
   type: z.literal("project.icon.set.request"),
   projectId: z.string(),
@@ -2571,6 +2607,46 @@ export const ProjectRenameResponseSchema = z.object({
   payload: ProjectRenameResponsePayloadSchema,
 });
 
+export const ProjectGroupListResponseSchema = z.object({
+  type: z.literal("project.group.list.response"),
+  payload: z.object({
+    requestId: z.string(),
+    groups: z.array(ProjectGroupSchema),
+    error: z.string().nullable(),
+  }),
+});
+
+export const ProjectGroupSaveResponseSchema = z.object({
+  type: z.literal("project.group.save.response"),
+  payload: z.object({
+    requestId: z.string(),
+    accepted: z.boolean(),
+    group: ProjectGroupSchema.nullable(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const ProjectGroupDeleteResponseSchema = z.object({
+  type: z.literal("project.group.delete.response"),
+  payload: z.object({
+    requestId: z.string(),
+    groupId: z.string(),
+    accepted: z.boolean(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const ProjectGroupSetResponseSchema = z.object({
+  type: z.literal("project.group.set.response"),
+  payload: z.object({
+    requestId: z.string(),
+    projectId: z.string(),
+    accepted: z.boolean(),
+    groupId: z.string().nullable(),
+    error: z.string().nullable(),
+  }),
+});
+
 export const ProjectIconSetResponseSchema = z.object({
   type: z.literal("project.icon.set.response"),
   payload: z.object({
@@ -3907,6 +3983,10 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   CloseItemsRequestMessageSchema,
   UpdateAgentRequestMessageSchema,
   ProjectRenameRequestSchema,
+  ProjectGroupListRequestSchema,
+  ProjectGroupSaveRequestSchema,
+  ProjectGroupDeleteRequestSchema,
+  ProjectGroupSetRequestSchema,
   ProjectIconSetRequestSchema,
   ProjectRemoveRequestSchema,
   WorkspaceTitleSetRequestSchema,
@@ -4892,6 +4972,8 @@ export const WorkspaceDescriptorPayloadSchema = z
     // value (customName) and projectCustomName mirrors the raw override so the
     // settings UI can prefill its input and offer a "reset" action.
     projectCustomName: z.string().nullable().optional(),
+    // The project group the project is in; null or absent means none.
+    projectGroupId: z.string().nullable().optional(),
     // Identifies the project's stored custom icon; null means automatic.
     // COMPAT(projectCustomIcon): added in v0.2.0, remove after 2027-01-20.
     projectCustomIconRevision: z.string().nullable().optional(),
@@ -5099,6 +5181,8 @@ export const WorkspaceProjectDescriptorPayloadSchema = z.object({
   projectKey: z.string().optional(),
   projectDisplayName: z.string(),
   projectCustomName: z.string().nullable().optional(),
+  // The project group the project is in; null or absent means none.
+  projectGroupId: z.string().nullable().optional(),
   // COMPAT(projectCustomIcon): added in v0.2.0, remove after 2027-01-20.
   projectCustomIconRevision: z.string().nullable().optional(),
   // Fingerprints the effective icon, including automatic discovery and the
@@ -8455,6 +8539,10 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   AgentRewindResponseMessageSchema,
   UpdateAgentResponseMessageSchema,
   ProjectRenameResponseSchema,
+  ProjectGroupListResponseSchema,
+  ProjectGroupSaveResponseSchema,
+  ProjectGroupDeleteResponseSchema,
+  ProjectGroupSetResponseSchema,
   ProjectIconSetResponseSchema,
   ProjectRemoveResponseSchema,
   WorkspaceTitleSetResponseSchema,
@@ -8683,6 +8771,8 @@ export type AgentDetachResponseMessage = z.infer<typeof AgentDetachResponseMessa
 export type AgentRewindResponseMessage = z.infer<typeof AgentRewindResponseMessageSchema>;
 export type UpdateAgentResponseMessage = z.infer<typeof UpdateAgentResponseMessageSchema>;
 export type ProjectRenameResponse = z.infer<typeof ProjectRenameResponseSchema>;
+export type ProjectGroupSetResponse = z.infer<typeof ProjectGroupSetResponseSchema>;
+export type ProjectGroup = z.infer<typeof ProjectGroupSchema>;
 export type ProjectIconSetResponse = z.infer<typeof ProjectIconSetResponseSchema>;
 export type ProjectRemoveResponse = z.infer<typeof ProjectRemoveResponseSchema>;
 export type WorkspaceTitleSetResponse = z.infer<typeof WorkspaceTitleSetResponseSchema>;
@@ -8876,6 +8966,7 @@ export type DeleteAgentRequestMessage = z.infer<typeof DeleteAgentRequestMessage
 export type UpdateAgentRequestMessage = z.infer<typeof UpdateAgentRequestMessageSchema>;
 export type ProjectIconSource = z.infer<typeof ProjectIconSourceSchema>;
 export type ProjectRenameRequest = z.infer<typeof ProjectRenameRequestSchema>;
+export type ProjectGroupSetRequest = z.infer<typeof ProjectGroupSetRequestSchema>;
 export type ProjectIconSetRequest = z.infer<typeof ProjectIconSetRequestSchema>;
 export type ProjectRemoveRequest = z.infer<typeof ProjectRemoveRequestSchema>;
 export type WorkspaceTitleSetRequest = z.infer<typeof WorkspaceTitleSetRequestSchema>;

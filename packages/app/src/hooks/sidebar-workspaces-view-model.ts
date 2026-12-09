@@ -62,6 +62,8 @@ export interface SidebarWorkspaceEntry extends SidebarStatusWorkspacePlacement {
 export interface SidebarProjectEntry {
   viewKey: string;
   projectName: string;
+  /** The project group (projectGroupKey) the repository shows under; null or absent when none. */
+  groupKey?: string | null;
   projectKind: WorkspaceStructureProject["projectKind"];
   iconWorkingDir: string;
   hosts: WorkspaceStructureHostPlacement[];
@@ -430,6 +432,7 @@ export function buildSidebarProjectsFromStructure(input: {
       viewKey: project.viewKey,
       projectKey: project.projectKey,
       projectName: project.projectName,
+      groupKey: project.groupKey,
       projectKind: project.projectKind,
       iconWorkingDir: project.iconWorkingDir,
       hosts: project.hosts,
@@ -448,6 +451,7 @@ export function buildSidebarProjectsFromHostProjects(input: {
   return input.projects.map((project) => ({
     viewKey: project.viewKey,
     projectName: project.projectName,
+    groupKey: project.groupKey ?? null,
     projectKind: project.projectKind,
     iconWorkingDir: project.iconWorkingDir,
     hosts: project.hosts,

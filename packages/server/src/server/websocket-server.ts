@@ -420,6 +420,7 @@ function createNoopProjectRegistry(): ProjectRegistry {
       displayName: input.displayName,
       projectKey: input.projectKey ?? null,
       customName: null,
+      groupId: null,
       customIconRevision: null,
       createdAt: input.timestamp,
       updatedAt: input.timestamp,

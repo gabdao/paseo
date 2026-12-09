@@ -215,6 +215,7 @@ import {
 import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./project-suggestions.js";
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import { checkoutFromPersistedWorkspacePlacement } from "./workspace-registry-model.js";
+import { projectGroupStoreFor } from "./project-groups.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
 import {
   resolveProjectDisplayName,
@@ -3076,6 +3077,21 @@ export class Session {
       case "workspace.metadata.update.request":
         return this.handleWorkspaceMetadataUpdateRequest(msg);
       default:
+        return this.dispatchProjectGroupMessage(msg);
+    }
+  }
+
+  private dispatchProjectGroupMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    switch (msg.type) {
+      case "project.group.list.request":
+        return this.handleProjectGroupListRequest(msg);
+      case "project.group.save.request":
+        return this.handleProjectGroupSaveRequest(msg);
+      case "project.group.delete.request":
+        return this.handleProjectGroupDeleteRequest(msg);
+      case "project.group.set.request":
+        return this.handleProjectGroupSetRequest(msg);
+      default:
         return undefined;
     }
   }
@@ -4483,6 +4499,141 @@ export class Session {
         },
       });
     }
+  }
+
+  /** Answers the host's project groups. */
+  private async handleProjectGroupListRequest(
+    request: Extract<SessionInboundMessage, { type: "project.group.list.request" }>,
+  ): Promise<void> {
+    const { requestId } = request;
+    try {
+      const groups = await projectGroupStoreFor(this.paseoHome).list();
+      this.emit({
+        type: "project.group.list.response",
+        payload: {
+          requestId,
+          groups: groups.map(({ groupId, name, createdAt }) => ({ groupId, name, createdAt })),
+          error: null,
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "project.group.list.response",
+        payload: {
+          requestId,
+          groups: [],
+          error: getErrorMessageOr(error, "Failed to list projects"),
+        },
+      });
+    }
+  }
+
+  /** Makes a project group, or renames one. */
+  private async handleProjectGroupSaveRequest(
+    request: Extract<SessionInboundMessage, { type: "project.group.save.request" }>,
+  ): Promise<void> {
+    const { requestId } = request;
+    try {
+      const saved = await projectGroupStoreFor(this.paseoHome).save(request);
+      this.emit({
+        type: "project.group.save.response",
+        payload: saved
+          ? {
+              requestId,
+              accepted: true,
+              group: { groupId: saved.groupId, name: saved.name, createdAt: saved.createdAt },
+              error: null,
+            }
+          : { requestId, accepted: false, group: null, error: "Project not found" },
+      });
+    } catch (error) {
+      this.emit({
+        type: "project.group.save.response",
+        payload: {
+          requestId,
+          accepted: false,
+          group: null,
+          error: getErrorMessageOr(error, "Failed to save the project"),
+        },
+      });
+    }
+  }
+
+  /** Deletes a project group and takes its repositories out of it; they stay on the host. */
+  private async handleProjectGroupDeleteRequest(
+    request: Extract<SessionInboundMessage, { type: "project.group.delete.request" }>,
+  ): Promise<void> {
+    const { groupId, requestId } = request;
+    try {
+      const members = (await this.projectRegistry.list()).filter(
+        (project) => project.groupId === groupId,
+      );
+      for (const project of members) await this.writeProjectGroup(project, null);
+      const deleted = await projectGroupStoreFor(this.paseoHome).delete(groupId);
+      this.emit({
+        type: "project.group.delete.response",
+        payload: {
+          requestId,
+          groupId,
+          accepted: deleted,
+          error: deleted ? null : "Project not found",
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "project.group.delete.response",
+        payload: {
+          requestId,
+          groupId,
+          accepted: false,
+          error: getErrorMessageOr(error, "Failed to delete the project"),
+        },
+      });
+    }
+  }
+
+  /** Puts a repository in a project group, or takes it out of its group. */
+  private async handleProjectGroupSetRequest(
+    request: Extract<SessionInboundMessage, { type: "project.group.set.request" }>,
+  ): Promise<void> {
+    const { projectId, requestId, groupId } = request;
+    const reject = (error: string) =>
+      this.emit({
+        type: "project.group.set.response",
+        payload: { requestId, projectId, accepted: false, groupId: null, error },
+      });
+    try {
+      const existing = await this.projectRegistry.get(projectId);
+      if (!existing) return reject("Repository not found");
+      if (groupId && !(await projectGroupStoreFor(this.paseoHome).get(groupId))) {
+        return reject("Project not found");
+      }
+      await this.writeProjectGroup(existing, groupId);
+      this.emit({
+        type: "project.group.set.response",
+        payload: { requestId, projectId, accepted: true, groupId, error: null },
+      });
+    } catch (error) {
+      this.sessionLogger.error(
+        { err: error, projectId, requestId },
+        "session: project.group.set.request error",
+      );
+      reject(getErrorMessageOr(error, "Failed to move the repository"));
+    }
+  }
+
+  /** Stores a project's group and republishes the project and its workspaces. */
+  private async writeProjectGroup(
+    project: PersistedProjectRecord,
+    groupId: string | null,
+  ): Promise<void> {
+    const updated = { ...project, groupId, updatedAt: new Date().toISOString() };
+    await this.projectRegistry.upsert(updated);
+    await this.emitProjectUpdate({ kind: "upsert", project: updated });
+    const affected = (await this.workspaceRegistry.listActive())
+      .filter((workspace) => workspace.projectId === project.projectId)
+      .map((workspace) => workspace.workspaceId);
+    if (affected.length > 0) await this.emitWorkspaceUpdatesForWorkspaceIds(affected);
   }
 
   private async handleProjectIconSetRequest(
@@ -6878,6 +7029,7 @@ export class Session {
         ? resolveProjectDisplayName(projectRecord)
         : result.workspace.projectId,
       projectCustomName: projectRecord?.customName ?? null,
+      projectGroupId: projectRecord?.groupId ?? undefined,
       projectCustomIconRevision: projectRecord?.customIconRevision ?? null,
       projectRootPath: projectRecord?.rootPath ?? result.repoRoot,
       workspaceDirectory: result.workspace.cwd,
@@ -7153,6 +7305,7 @@ export class Session {
       ...(project.projectKey ? { projectKey: project.projectKey } : {}),
       projectDisplayName: resolveProjectDisplayName(project),
       projectCustomName: project.customName ?? null,
+      projectGroupId: project.groupId ?? undefined,
       projectCustomIconRevision: project.customIconRevision ?? null,
       projectIconRevision: icon.revision,
       projectRootPath: project.rootPath,

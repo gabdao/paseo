@@ -936,6 +936,7 @@ export class WorkspaceDirectory {
         projectKey: project.projectKey ?? undefined,
         projectDisplayName: resolveProjectDisplayName(project),
         projectCustomName: project.customName ?? null,
+        projectGroupId: project.groupId ?? undefined,
         projectCustomIconRevision: project.customIconRevision ?? null,
         projectRootPath: project.rootPath,
         projectKind: project.kind,
@@ -1498,6 +1499,7 @@ function resolveDescriptorProjectFields(
       ? resolveProjectDisplayName(resolvedProjectRecord)
       : workspace.projectId,
     projectCustomName: resolvedProjectRecord?.customName ?? null,
+    projectGroupId: resolvedProjectRecord?.groupId ?? undefined,
     projectCustomIconRevision: resolvedProjectRecord?.customIconRevision ?? null,
     projectRootPath: resolvedProjectRecord?.rootPath ?? workspace.cwd,
     projectKind: ((resolvedProjectRecord?.kind ?? "directory") === "git" ? "git" : "non_git") as

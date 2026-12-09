@@ -113,6 +113,7 @@ import type {
   DirectorySuggestionsResponse,
   PaseoWorktreeListResponse,
   PaseoWorktreeArchiveResponse,
+  ProjectGroup,
   ProjectIconSource,
   ProjectIconResponse,
   ProjectIconGetResponse,
@@ -4158,6 +4159,57 @@ export class DaemonClientCore {
       throw new Error(payload.error ?? "renameProject rejected");
     }
     return { customName: payload.customName };
+  }
+
+  /** The host's project groups: named sets of projects (repositories) worked on together. */
+  async listProjectGroups(requestId?: string): Promise<ProjectGroup[]> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"project.group.list.response">({
+        requestId,
+        message: { type: "project.group.list.request" },
+      });
+    if (payload.error) throw new Error(payload.error);
+    return payload.groups;
+  }
+
+  /** Makes a project group, or renames the one `groupId` names. */
+  async saveProjectGroup(
+    input: { groupId?: string; name: string },
+    requestId?: string,
+  ): Promise<ProjectGroup> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"project.group.save.response">({
+        requestId,
+        message: { type: "project.group.save.request", ...input },
+      });
+    if (!payload.accepted || !payload.group)
+      throw new Error(payload.error ?? "saveProjectGroup rejected");
+    return payload.group;
+  }
+
+  /** Deletes a project group; its repositories stay, outside any group. */
+  async deleteProjectGroup(groupId: string, requestId?: string): Promise<void> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"project.group.delete.response">({
+        requestId,
+        message: { type: "project.group.delete.request", groupId },
+      });
+    if (!payload.accepted) throw new Error(payload.error ?? "deleteProjectGroup rejected");
+  }
+
+  /** Puts a repository in a project group, or takes it out of its group with null. */
+  async setProjectGroup(
+    projectId: string,
+    groupId: string | null,
+    requestId?: string,
+  ): Promise<void> {
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"project.group.set.response">(
+      {
+        requestId,
+        message: { type: "project.group.set.request", projectId, groupId },
+      },
+    );
+    if (!payload.accepted) throw new Error(payload.error ?? "setProjectGroup rejected");
   }
 
   async setProjectIcon(

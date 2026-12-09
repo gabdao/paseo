@@ -8546,6 +8546,110 @@ test("project.rename.request stores customName and emits an updated workspace de
   });
 });
 
+test("project groups: make one, put a repository in it, rename it, delete it", async () => {
+  const emitted: SessionOutboundMessage[] = [];
+  const home = mkdtempSync(path.join(tmpdir(), "paseo-groups-"));
+  const session = asTestSession(
+    createSessionForWorkspaceTests({
+      onMessage: (message) => emitted.push(message),
+      paseoHome: home,
+    }),
+  );
+  const project = createPersistedProjectRecord({
+    projectId: "prj_group",
+    projectKey: "remote:github.com/acme/api",
+    rootPath: REPO_CWD,
+    kind: "git",
+    displayName: "acme/api",
+    createdAt: "2026-03-01T12:00:00.000Z",
+    updatedAt: "2026-03-01T12:00:00.000Z",
+  });
+  const workspace = createPersistedWorkspaceRecord({
+    workspaceId: "ws-group",
+    projectId: project.projectId,
+    cwd: REPO_CWD,
+    kind: "local_checkout",
+    displayName: "main",
+    createdAt: "2026-03-01T12:00:00.000Z",
+    updatedAt: "2026-03-01T12:00:00.000Z",
+  });
+  const projects = new Map([[project.projectId, project]]);
+  session.projectRegistry.get = async (id: string) => projects.get(id) ?? null;
+  session.projectRegistry.list = async () => Array.from(projects.values());
+  session.projectRegistry.upsert = async (record: unknown) => {
+    const parsed = record as typeof project;
+    projects.set(parsed.projectId, parsed);
+  };
+  session.workspaceRegistry.listAll = session.workspaceRegistry.listActive = async () => [
+    workspace,
+  ];
+  session.workspaceRegistry.get = async (id: string) =>
+    id === workspace.workspaceId ? workspace : null;
+  await session.handleMessage({
+    type: "fetch_workspaces_request",
+    requestId: "sub-workspaces",
+    subscribe: { subscriptionId: "sub-workspaces" },
+  });
+  const last = (type: string) =>
+    emitted.findLast((message) => message.type === type)?.payload as Record<string, unknown>;
+
+  await session.handleMessage({
+    type: "project.group.save.request",
+    name: "  Predicta ",
+    requestId: "req-create",
+  });
+  const created = last("project.group.save.response");
+  expect(created).toMatchObject({ accepted: true, group: { name: "Predicta" } });
+  const groupId = (created.group as { groupId: string }).groupId;
+
+  await session.handleMessage({
+    type: "project.group.set.request",
+    projectId: project.projectId,
+    groupId,
+    requestId: "req-set",
+  });
+  expect(last("project.group.set.response")).toMatchObject({ accepted: true, groupId });
+  expect(projects.get(project.projectId)?.groupId).toBe(groupId);
+  expect(last("workspace_update")).toMatchObject({
+    kind: "upsert",
+    workspace: { id: "ws-group", projectGroupId: groupId },
+  });
+
+  await session.handleMessage({
+    type: "project.group.save.request",
+    groupId,
+    name: "Predicta Intelligence",
+    requestId: "req-rename",
+  });
+  await session.handleMessage({ type: "project.group.list.request", requestId: "req-list" });
+  expect(last("project.group.list.response")).toMatchObject({
+    groups: [{ groupId, name: "Predicta Intelligence" }],
+    error: null,
+  });
+
+  await session.handleMessage({
+    type: "project.group.set.request",
+    projectId: project.projectId,
+    groupId: "grp_missing",
+    requestId: "req-set-missing",
+  });
+  expect(last("project.group.set.response")).toMatchObject({
+    accepted: false,
+    error: "Project not found",
+  });
+
+  await session.handleMessage({
+    type: "project.group.delete.request",
+    groupId,
+    requestId: "req-delete",
+  });
+  expect(last("project.group.delete.response")).toMatchObject({ accepted: true });
+  expect(projects.get(project.projectId)?.groupId).toBeNull();
+  await session.handleMessage({ type: "project.group.list.request", requestId: "req-list-2" });
+  expect(last("project.group.list.response")).toMatchObject({ groups: [] });
+  rmSync(home, { recursive: true, force: true });
+});
+
 test("project.rename.request updates a project with no workspaces", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const session = asTestSession(

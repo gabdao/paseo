@@ -106,6 +106,12 @@ import {
 } from "@/components/sidebar/sidebar-workspace-menu";
 import { useLongPressDragInteraction } from "@/components/sidebar/use-long-press-drag-interaction";
 import { SidebarSectionHeader } from "@/components/sidebar/sidebar-section-header";
+import {
+  groupCollapseKey,
+  splitProjectsByGroup,
+} from "@/components/sidebar/sidebar-project-groups";
+import { SidebarProjectGroupSection } from "@/components/sidebar/sidebar-project-group-section";
+import { useProjectGroups } from "@/projects/project-groups";
 import { SidebarGroupToggleRow } from "@/components/sidebar/sidebar-group-toggle-row";
 import {
   createWorkspaceVisibilityPolicy,
@@ -2169,6 +2175,9 @@ function SidebarGroupedModeList({
   );
 }
 
+/** A repository drawn inside a project, where it isn't dragged. */
+const NO_DRAG = { drag: () => {}, isDragging: false };
+
 function ProjectModeList({
   projects,
   pinnedGroups,
@@ -2236,6 +2245,28 @@ function ProjectModeList({
   const selectionEnabled = isWorkspaceRoute;
   const activeWorkspaceSelection = useActiveWorkspaceSelection();
   const { pinnedChats, unpinnedProjects } = pinnedGroups;
+  const projectGroups = useProjectGroups();
+  const { byGroup: repositoriesByGroup, ungrouped: ungroupedProjects } = useMemo(
+    () =>
+      splitProjectsByGroup(
+        unpinnedProjects,
+        projectGroups.map((group) => group.key),
+      ),
+    [unpinnedProjects, projectGroups],
+  );
+  // The repositories in the order the sidebar draws them: each project's, then the rest.
+  const visibleRepositories = useMemo(
+    () => [
+      ...projectGroups.flatMap((group) =>
+        collapsedProjectKeys.has(groupCollapseKey(group.key))
+          ? []
+          : (repositoriesByGroup.get(group.key) ?? []),
+      ),
+      ...ungroupedProjects,
+    ],
+    [projectGroups, collapsedProjectKeys, repositoriesByGroup, ungroupedProjects],
+  );
+  const defaultProjectGroupServerId = useHosts()[0]?.serverId ?? null;
   const [pinnedChatsExpanded, setPinnedChatsExpanded] = useState(false);
   const togglePinnedChatsExpanded = useCallback(
     () => setPinnedChatsExpanded((current) => !current),
@@ -2265,7 +2296,7 @@ function ProjectModeList({
     pinnedCollapsed,
     leadingPinnedChat,
     visiblePinnedChats,
-    unpinnedProjects,
+    unpinnedProjects: visibleRepositories,
     collapsedProjectKeys,
     expandedProjectKeys,
     selectionEnabled,
@@ -2276,7 +2307,7 @@ function ProjectModeList({
     pinnedCollapsed,
     leadingPinnedChat,
     visiblePinnedChats,
-    unpinnedProjects,
+    unpinnedProjects: visibleRepositories,
     collapsedProjectKeys,
     expandedProjectKeys,
     selectionEnabled,
@@ -2516,6 +2547,11 @@ function ProjectModeList({
     ],
   );
 
+  const renderGroupedRepository = useCallback(
+    (repository: SidebarProjectEntry) => renderProjectBlock(repository, NO_DRAG),
+    [renderProjectBlock],
+  );
+
   const renderProject = useCallback(
     ({ item, drag, isActive, dragHandleProps }: DraggableRenderItemInfo<SidebarProjectEntry>) =>
       renderProjectBlock(item, { drag, isDragging: isActive, dragHandleProps }),
@@ -2591,7 +2627,7 @@ function ProjectModeList({
     ) : (
       <DraggableList
         testID="sidebar-project-list"
-        data={unpinnedProjects}
+        data={ungroupedProjects}
         keyExtractor={projectViewKeyExtractor}
         renderItem={renderProject}
         onDragEnd={handleProjectDragEnd}
@@ -2655,6 +2691,18 @@ function ProjectModeList({
       sidebarFilterEmpty
         ? listHeaderComponent
         : null}
+      {sidebarFilterEmpty ? null : (
+        <SidebarProjectGroupSection
+          groups={projectGroups}
+          byGroup={repositoriesByGroup}
+          repositories={unpinnedProjects}
+          defaultServerId={defaultProjectGroupServerId}
+          collapsedKeys={collapsedProjectKeys}
+          onToggleCollapsed={onToggleProjectCollapsed}
+          renderRepository={renderGroupedRepository}
+          onAddRepository={onAddProject}
+        />
+      )}
       {sidebarFilterEmpty ? <SidebarFilterEmptyState /> : projectBody}
       {listFooterComponent}
       <SidebarToastClearance />
@@ -2705,6 +2753,7 @@ const styles = StyleSheet.create((theme) => ({
   projectListContainer: {
     width: "100%",
   },
+
   pinnedSection: {
     marginBottom: theme.spacing[1],
   },

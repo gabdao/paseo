@@ -15,6 +15,8 @@ export interface WorkspaceStructureProject {
   viewKey: string;
   projectKey: string | null;
   projectName: string;
+  /** The project group (projectGroupKey) the repository is in; null or absent when none. */
+  groupKey?: string | null;
   projectKind: WorkspaceDescriptor["projectKind"] | "unknown";
   iconWorkingDir: string;
   hosts: WorkspaceStructureHostPlacement[];
@@ -44,6 +46,7 @@ interface ProjectDraft {
   projectKey: string | null;
   projectName: string;
   hasCustomName: boolean;
+  groupKey: string | null;
   projectKind: WorkspaceDescriptor["projectKind"];
   iconWorkingDir: string;
   hosts: Map<string, WorkspaceStructureHostPlacement>;
@@ -106,6 +109,7 @@ export function buildWorkspaceStructureProjects(input: {
       viewKey: draft.viewKey,
       projectKey: draft.projectKey,
       projectName: draft.projectName,
+      groupKey: draft.groupKey,
       projectKind: draft.projectKind,
       iconWorkingDir: draft.iconWorkingDir,
       hosts: Array.from(draft.hosts.values()),
@@ -181,6 +185,7 @@ function addProjectToView(input: {
         project.projectDisplayName ??
         projectDisplayNameFromProjectId(project.projectId),
       hasCustomName: Boolean(project.projectCustomName),
+      groupKey: project.projectGroupId ? projectGroupKey(serverId, project.projectGroupId) : null,
       projectKind: project.projectKind,
       iconWorkingDir: project.projectRootPath,
       hosts: new Map([[serverId, placement]]),
@@ -191,9 +196,17 @@ function addProjectToView(input: {
       draft.projectName = project.projectCustomName;
       draft.hasCustomName = true;
     }
+    if (!draft.groupKey && project.projectGroupId) {
+      draft.groupKey = projectGroupKey(serverId, project.projectGroupId);
+    }
     draft.hosts.set(serverId, placement);
   }
   return viewKey;
+}
+
+/** The key of a host's project group, unique across hosts. */
+export function projectGroupKey(serverId: string, groupId: string): string {
+  return JSON.stringify([serverId, groupId]);
 }
 
 function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V): V {

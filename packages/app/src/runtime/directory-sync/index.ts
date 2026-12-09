@@ -1199,6 +1199,7 @@ function legacyProjectDescriptorFromWorkspace(workspace: WorkspaceDescriptor): P
     projectKey: null,
     projectDisplayName: workspace.projectDisplayName,
     projectCustomName: workspace.projectCustomName ?? null,
+    ...(workspace.projectGroupId ? { projectGroupId: workspace.projectGroupId } : {}),
     projectRootPath: workspace.projectRootPath,
     projectKind: workspace.projectKind,
   };
