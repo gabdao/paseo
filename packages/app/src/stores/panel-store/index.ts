@@ -86,6 +86,8 @@ export interface PanelState {
   openAgentListForLayout: (input: PanelLayoutInput) => void;
   closeAgentListForLayout: (input: PanelLayoutInput) => void;
   toggleAgentListForLayout: (input: PanelLayoutInput) => void;
+  dropLeadingOverlay: () => void;
+  dropCompactTrailingOverlay: () => void;
   applyPanelLayout: (layout: PanelLayout) => void;
 
   // File explorer settings actions
@@ -140,9 +142,13 @@ export const usePanelStore = create<PanelState>()(
       fileTreeVisible: true,
 
       toggleFocusMode: () =>
-        set((state) => ({
-          desktop: { ...state.desktop, focusModeEnabled: !state.desktop.focusModeEnabled },
-        })),
+        set((state) => {
+          const nextFocusMode = !state.desktop.focusModeEnabled;
+          return {
+            desktop: { ...state.desktop, focusModeEnabled: nextFocusMode },
+            ...(nextFocusMode ? { mobilePanel: dropOverlayAgentList(state.mobilePanel) } : {}),
+          };
+        }),
 
       exitFocusMode: () =>
         set((state) =>
@@ -213,6 +219,18 @@ export const usePanelStore = create<PanelState>()(
             ? { desktop: { ...state.desktop, agentListOpen: false } }
             : dockAgentListPatch(state);
         }),
+
+      dropLeadingOverlay: () =>
+        set((state) => ({
+          mobilePanel: dropOverlayAgentList(state.mobilePanel),
+        })),
+
+      dropCompactTrailingOverlay: () =>
+        set((state) =>
+          state.mobilePanel.target === "file-explorer"
+            ? setMobilePanelTargetPatch(state, "agent")
+            : state,
+        ),
 
       applyPanelLayout: (layout) =>
         set((state) => {

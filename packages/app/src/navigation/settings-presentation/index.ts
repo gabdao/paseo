@@ -38,15 +38,23 @@ export function useSettingsHostSelection(): string | null {
   return useStore(selection.store, (state) => state.selectedServerId);
 }
 
-export function useSettingsSidebarPresentation(input: {
-  presentation: LeftSidebarPresentation;
-  visible: boolean;
-}): { presentation: LeftSidebarPresentation; visible: boolean } {
+export function useSettingsSidebarSuspension(): { suspended: boolean; visible: boolean } {
   const origin = useStore(selection.store, (state) => state.sidebarReturn);
   const pathname = usePathname();
   const compact = useIsCompactFormFactor();
   if (compact && origin && (pathname === "/settings" || pathname.startsWith("/settings/"))) {
-    return { presentation: "suspended", visible: origin.phase === "opening" };
+    return { suspended: true, visible: origin.phase === "opening" };
+  }
+  return { suspended: false, visible: false };
+}
+
+export function useSettingsSidebarPresentation(input: {
+  presentation: LeftSidebarPresentation;
+  visible: boolean;
+}): { presentation: LeftSidebarPresentation; visible: boolean } {
+  const suspension = useSettingsSidebarSuspension();
+  if (suspension.suspended) {
+    return { presentation: "suspended", visible: suspension.visible };
   }
   return input;
 }
