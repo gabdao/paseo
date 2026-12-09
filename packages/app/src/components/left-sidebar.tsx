@@ -40,7 +40,7 @@ import {
   useWindowSafeAreaInsets,
   resolveDesktopDivisionLayout,
 } from "@/window-layout";
-import { useLeadingRegionLayout, useShellLayoutOptional } from "@/shell-layout/provider";
+import { useLeadingRegionLayout } from "@/shell-layout/provider";
 import { useViewportSnapshot } from "@/shell-layout/viewport-context";
 import {
   SIDEBAR_RESIZE_ACTIVATION_OFFSET,
@@ -54,16 +54,8 @@ import { SidebarNavRows, useVisibleSidebarNavItems } from "@/components/sidebar/
 import { SidebarFooterIconHighlight } from "@/components/sidebar/sidebar-footer-icon-highlight";
 import { SidebarHelpMenu } from "@/components/sidebar/sidebar-help-menu";
 import { SidebarFooterOverflowMenu } from "@/components/sidebar/sidebar-footer-overflow-menu";
-import {
-  resolveSidebarFooterLayout,
-  sidebarFooterActions,
-  type SidebarFooterAction,
-} from "@/components/sidebar-footer-layout";
-import {
-  controlSizingForLayout,
-  mapLayout,
-  TOOLBAR_CONTROL_SIZES,
-} from "@/components/ui/control-geometry";
+import type { SidebarFooterAction } from "@/components/sidebar-footer-layout";
+import { mapLayout } from "@/components/ui/control-geometry";
 import { SidebarResizeHandle } from "@/components/sidebar-resize-handle";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { Shortcut } from "@/components/ui/shortcut";
@@ -97,12 +89,7 @@ import { MobilePanelOverlay } from "@/mobile-panels/presentation";
 import { buildSettingsHostSectionRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
-import {
-  UsageSidebarItem,
-  UsageSidebarRoot,
-  useOpenSidebarUsage,
-  useUsageInSidebar,
-} from "@/usage";
+import { UsageSidebarItem, UsageSidebarRoot, useOpenSidebarUsage } from "@/usage";
 import { SidebarAgentListSkeleton } from "./sidebar-agent-list-skeleton";
 import { SidebarCalloutSlot } from "./sidebar-callout-slot";
 import { SidebarWorkspaceList } from "./sidebar-workspace-list";
@@ -440,7 +427,7 @@ function IconTooltipContent({
   );
 }
 
-function SidebarFooter({
+export function SidebarFooter({
   handleOpenProject,
   handleSettings,
   labels,
@@ -465,31 +452,7 @@ function SidebarFooter({
 }) {
   const newAgentKeys = useShortcutKeys("paseo/project.open");
   const settingsKeys = useShortcutKeys("paseo/settings.toggle");
-  const isCompactLayout = useIsCompactFormFactor();
-  const { inSidebar: usageItemShown } = useUsageInSidebar();
-  const hasShellLayout = useShellLayoutOptional() !== null;
-  const leading = useLeadingRegionLayout();
-  const { inline, overflow } = useMemo(() => {
-    if (hasShellLayout) {
-      return {
-        inline: leading.footerInlineActions,
-        overflow: leading.footerOverflowActions,
-      };
-    }
-    return resolveSidebarFooterLayout({
-      rowWidth: leading.footerRowWidth,
-      controlSize: TOOLBAR_CONTROL_SIZES[controlSizingForLayout(isCompactLayout)],
-      rowPadding: FOOTER_ROW_PADDING,
-      actions: sidebarFooterActions({ usageItemShown }),
-    });
-  }, [
-    hasShellLayout,
-    isCompactLayout,
-    leading.footerInlineActions,
-    leading.footerOverflowActions,
-    leading.footerRowWidth,
-    usageItemShown,
-  ]);
+  const { footerInlineActions: inline, footerOverflowActions: overflow } = useLeadingRegionLayout();
   const isInline = (action: SidebarFooterAction) => inline.includes(action);
 
   // One line of icons: Add project, Usage (unless the Usage item above opens it), Hosts, then Help

@@ -1,5 +1,5 @@
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { usePanelStore, type LeftSidebarPresentation } from "@/stores/panel-store";
+import { usePanelStore } from "@/stores/panel-store";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { ScrollView, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { usePathname, useRootNavigationState } from "expo-router";
@@ -46,17 +46,6 @@ export function useSettingsSidebarSuspension(): { suspended: boolean; visible: b
     return { suspended: true, visible: origin.phase === "opening" };
   }
   return { suspended: false, visible: false };
-}
-
-export function useSettingsSidebarPresentation(input: {
-  presentation: LeftSidebarPresentation;
-  visible: boolean;
-}): { presentation: LeftSidebarPresentation; visible: boolean } {
-  const suspension = useSettingsSidebarSuspension();
-  if (suspension.suspended) {
-    return { presentation: "suspended", visible: suspension.visible };
-  }
-  return input;
 }
 
 // Native layout precedes screen appearance; only the navigator can finish that handoff.
