@@ -1215,9 +1215,16 @@ export const ProjectRenameRequestSchema = z.object({
 
 // A project group gathers several projects (repositories) of one host under a name the user
 // chose. It exists on its own, so it can be made before any project is put in it.
+// A ticket label: a name, and the hue (0–359) of its colour.
+export const ProjectLabelSchema = z.object({ name: z.string(), hue: z.number() });
+
 export const ProjectGroupSchema = z.object({
   groupId: z.string(),
   name: z.string(),
+  // The sidebar folder the project sits in; null or absent at the top level.
+  folder: z.string().nullable().optional(),
+  // The labels the project's tickets can carry. Absent from hosts before labels.
+  labels: z.array(ProjectLabelSchema).optional(),
   createdAt: z.string(),
 });
 
@@ -1231,6 +1238,8 @@ export const ProjectGroupSaveRequestSchema = z.object({
   type: z.literal("project.group.save.request"),
   groupId: z.string().optional(),
   name: z.string(),
+  // The sidebar folder to move the project to; null is the top level, absent keeps it.
+  folder: z.string().nullable().optional(),
   requestId: z.string(),
 });
 
@@ -1238,6 +1247,46 @@ export const ProjectGroupSaveRequestSchema = z.object({
 export const ProjectGroupDeleteRequestSchema = z.object({
   type: z.literal("project.group.delete.request"),
   groupId: z.string(),
+  requestId: z.string(),
+});
+
+// A ticket: a piece of work in a project group, from to do to done.
+export const ProjectTicketStatusSchema = z.enum(["todo", "in_progress", "done"]);
+
+export const ProjectTicketSchema = z.object({
+  ticketId: z.string(),
+  groupId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  status: ProjectTicketStatusSchema,
+  // Names from the project's labels. Absent from hosts before labels.
+  labels: z.array(z.string()).optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const ProjectTicketListRequestSchema = z.object({
+  type: z.literal("project.ticket.list.request"),
+  groupId: z.string(),
+  requestId: z.string(),
+});
+
+// Without a ticketId it makes a ticket in the group; with one it changes that ticket.
+export const ProjectTicketSaveRequestSchema = z.object({
+  type: z.literal("project.ticket.save.request"),
+  ticketId: z.string().optional(),
+  groupId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  status: ProjectTicketStatusSchema,
+  // The ticket's labels; new names join the project's labels. Absent keeps the ticket's labels.
+  labels: z.array(z.string()).optional(),
+  requestId: z.string(),
+});
+
+export const ProjectTicketDeleteRequestSchema = z.object({
+  type: z.literal("project.ticket.delete.request"),
+  ticketId: z.string(),
   requestId: z.string(),
 });
 
@@ -2636,6 +2685,36 @@ export const ProjectGroupDeleteResponseSchema = z.object({
   }),
 });
 
+export const ProjectTicketListResponseSchema = z.object({
+  type: z.literal("project.ticket.list.response"),
+  payload: z.object({
+    requestId: z.string(),
+    groupId: z.string(),
+    tickets: z.array(ProjectTicketSchema),
+    error: z.string().nullable(),
+  }),
+});
+
+export const ProjectTicketSaveResponseSchema = z.object({
+  type: z.literal("project.ticket.save.response"),
+  payload: z.object({
+    requestId: z.string(),
+    accepted: z.boolean(),
+    ticket: ProjectTicketSchema.nullable(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const ProjectTicketDeleteResponseSchema = z.object({
+  type: z.literal("project.ticket.delete.response"),
+  payload: z.object({
+    requestId: z.string(),
+    ticketId: z.string(),
+    accepted: z.boolean(),
+    error: z.string().nullable(),
+  }),
+});
+
 export const ProjectGroupSetResponseSchema = z.object({
   type: z.literal("project.group.set.response"),
   payload: z.object({
@@ -3987,6 +4066,9 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProjectGroupSaveRequestSchema,
   ProjectGroupDeleteRequestSchema,
   ProjectGroupSetRequestSchema,
+  ProjectTicketListRequestSchema,
+  ProjectTicketSaveRequestSchema,
+  ProjectTicketDeleteRequestSchema,
   ProjectIconSetRequestSchema,
   ProjectRemoveRequestSchema,
   WorkspaceTitleSetRequestSchema,
@@ -8543,6 +8625,9 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   ProjectGroupSaveResponseSchema,
   ProjectGroupDeleteResponseSchema,
   ProjectGroupSetResponseSchema,
+  ProjectTicketListResponseSchema,
+  ProjectTicketSaveResponseSchema,
+  ProjectTicketDeleteResponseSchema,
   ProjectIconSetResponseSchema,
   ProjectRemoveResponseSchema,
   WorkspaceTitleSetResponseSchema,
@@ -8773,6 +8858,9 @@ export type UpdateAgentResponseMessage = z.infer<typeof UpdateAgentResponseMessa
 export type ProjectRenameResponse = z.infer<typeof ProjectRenameResponseSchema>;
 export type ProjectGroupSetResponse = z.infer<typeof ProjectGroupSetResponseSchema>;
 export type ProjectGroup = z.infer<typeof ProjectGroupSchema>;
+export type ProjectTicket = z.infer<typeof ProjectTicketSchema>;
+export type ProjectLabel = z.infer<typeof ProjectLabelSchema>;
+export type ProjectTicketStatus = z.infer<typeof ProjectTicketStatusSchema>;
 export type ProjectIconSetResponse = z.infer<typeof ProjectIconSetResponseSchema>;
 export type ProjectRemoveResponse = z.infer<typeof ProjectRemoveResponseSchema>;
 export type WorkspaceTitleSetResponse = z.infer<typeof WorkspaceTitleSetResponseSchema>;

@@ -8546,7 +8546,7 @@ test("project.rename.request stores customName and emits an updated workspace de
   });
 });
 
-test("project groups: make one, put a repository in it, rename it, delete it", async () => {
+test("project groups: make one, put a repository in it, give it tickets, rename it, delete it", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const home = mkdtempSync(path.join(tmpdir(), "paseo-groups-"));
   const session = asTestSession(
@@ -8623,9 +8623,25 @@ test("project groups: make one, put a repository in it, rename it, delete it", a
   });
   await session.handleMessage({ type: "project.group.list.request", requestId: "req-list" });
   expect(last("project.group.list.response")).toMatchObject({
-    groups: [{ groupId, name: "Predicta Intelligence" }],
+    groups: [{ groupId, name: "Predicta Intelligence", folder: null }],
     error: null,
   });
+
+  await session.handleMessage({
+    type: "project.group.save.request",
+    groupId,
+    name: "Predicta Intelligence",
+    folder: "  Clients ",
+    requestId: "req-folder",
+  });
+  expect(last("project.group.save.response")).toMatchObject({ group: { folder: "Clients" } });
+  await session.handleMessage({
+    type: "project.group.save.request",
+    groupId,
+    name: "Predicta Intelligence",
+    requestId: "req-rename-again",
+  });
+  expect(last("project.group.save.response")).toMatchObject({ group: { folder: "Clients" } });
 
   await session.handleMessage({
     type: "project.group.set.request",
@@ -8639,10 +8655,64 @@ test("project groups: make one, put a repository in it, rename it, delete it", a
   });
 
   await session.handleMessage({
+    type: "project.ticket.save.request",
+    groupId,
+    title: "  Export CSV ",
+    description: "Export the predictions",
+    status: "todo",
+    labels: [" mobile", "Mobile", "bug", ""],
+    requestId: "req-ticket",
+  });
+  const ticket = last("project.ticket.save.response").ticket as { ticketId: string };
+  expect(ticket).toMatchObject({
+    groupId,
+    title: "Export CSV",
+    status: "todo",
+    labels: ["mobile", "bug"],
+  });
+  await session.handleMessage({ type: "project.group.list.request", requestId: "req-labels" });
+  expect(last("project.group.list.response")).toMatchObject({
+    groups: [{ groupId, labels: [{ name: "mobile" }, { name: "bug" }] }],
+  });
+  await session.handleMessage({
+    type: "project.ticket.save.request",
+    ticketId: ticket.ticketId,
+    groupId,
+    title: "Export CSV",
+    description: "Export the predictions",
+    status: "in_progress",
+    requestId: "req-ticket-move",
+  });
+  await session.handleMessage({
+    type: "project.ticket.list.request",
+    groupId,
+    requestId: "req-tickets",
+  });
+  expect(last("project.ticket.list.response")).toMatchObject({
+    tickets: [{ ticketId: ticket.ticketId, status: "in_progress", labels: ["mobile", "bug"] }],
+    error: null,
+  });
+  await session.handleMessage({
+    type: "project.ticket.save.request",
+    groupId: "grp_missing",
+    title: "Nowhere",
+    description: "",
+    status: "todo",
+    requestId: "req-ticket-nowhere",
+  });
+  expect(last("project.ticket.save.response")).toMatchObject({ accepted: false });
+
+  await session.handleMessage({
     type: "project.group.delete.request",
     groupId,
     requestId: "req-delete",
   });
+  await session.handleMessage({
+    type: "project.ticket.list.request",
+    groupId,
+    requestId: "req-tickets-after",
+  });
+  expect(last("project.ticket.list.response")).toMatchObject({ tickets: [] });
   expect(last("project.group.delete.response")).toMatchObject({ accepted: true });
   expect(projects.get(project.projectId)?.groupId).toBeNull();
   await session.handleMessage({ type: "project.group.list.request", requestId: "req-list-2" });

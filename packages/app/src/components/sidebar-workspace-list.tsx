@@ -112,6 +112,7 @@ import {
 } from "@/components/sidebar/sidebar-project-groups";
 import { SidebarProjectGroupSection } from "@/components/sidebar/sidebar-project-group-section";
 import { useProjectGroups } from "@/projects/project-groups";
+import { projectGroupKey } from "@/projects/workspace-structure";
 import { SidebarGroupToggleRow } from "@/components/sidebar/sidebar-group-toggle-row";
 import {
   createWorkspaceVisibilityPolicy,
@@ -2175,9 +2176,6 @@ function SidebarGroupedModeList({
   );
 }
 
-/** A repository drawn inside a project, where it isn't dragged. */
-const NO_DRAG = { drag: () => {}, isDragging: false };
-
 function ProjectModeList({
   projects,
   pinnedGroups,
@@ -2547,11 +2545,6 @@ function ProjectModeList({
     ],
   );
 
-  const renderGroupedRepository = useCallback(
-    (repository: SidebarProjectEntry) => renderProjectBlock(repository, NO_DRAG),
-    [renderProjectBlock],
-  );
-
   const renderProject = useCallback(
     ({ item, drag, isActive, dragHandleProps }: DraggableRenderItemInfo<SidebarProjectEntry>) =>
       renderProjectBlock(item, { drag, isDragging: isActive, dragHandleProps }),
@@ -2604,6 +2597,17 @@ function ProjectModeList({
       workspaceEntriesByKey,
     ],
   );
+
+  const renderGroupedWorkspace = useCallback(
+    (workspace: SidebarWorkspacePlacement) => renderPinnedChatRow(workspace),
+    [renderPinnedChatRow],
+  );
+  const activeProjectGroupKey = useMemo(() => {
+    const match = /^\/h\/([^/]+)\/project\/([^/?#]+)/.exec(pathname);
+    return match
+      ? projectGroupKey(decodeURIComponent(match[1]!), decodeURIComponent(match[2]!))
+      : null;
+  }, [pathname]);
 
   const renderPinnedChat = useCallback(
     ({
@@ -2695,12 +2699,12 @@ function ProjectModeList({
         <SidebarProjectGroupSection
           groups={projectGroups}
           byGroup={repositoriesByGroup}
-          repositories={unpinnedProjects}
           defaultServerId={defaultProjectGroupServerId}
           collapsedKeys={collapsedProjectKeys}
+          activeGroupKey={activeProjectGroupKey}
           onToggleCollapsed={onToggleProjectCollapsed}
-          renderRepository={renderGroupedRepository}
-          onAddRepository={onAddProject}
+          renderWorkspace={renderGroupedWorkspace}
+          onNavigate={onWorkspacePress}
         />
       )}
       {sidebarFilterEmpty ? <SidebarFilterEmptyState /> : projectBody}

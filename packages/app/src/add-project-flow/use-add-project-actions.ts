@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { router } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import type { WorkspaceProjectDescriptorPayload } from "@getpaseo/protocol/messages";
 import { pickDirectory } from "@/desktop/pick-directory";
 import { getOpenProjectFailureReason, registerProjectDescriptor } from "@/hooks/open-project";
 import { useCloneGithubProject, useOpenProject } from "@/hooks/use-open-project";
+import { invalidateProjectGroups } from "@/projects/project-groups";
 import { getHostRuntimeStore, useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useAddProjectFlowStore } from "@/stores/add-project-flow-store";
 import { usePanelStore } from "@/stores/panel-store";
@@ -40,10 +42,13 @@ type SubmissionOutcome =
  */
 export function useAddProjectActions(input: {
   hostId: string | null;
+  /** The project group the added repository goes into; null adds it on its own. */
+  groupId: string | null;
   setState: Dispatch<SetStateAction<AddProjectFlowState>>;
   onClose: () => void;
 }): AddProjectActions {
-  const { hostId, setState, onClose } = input;
+  const { hostId, groupId, setState, onClose } = input;
+  const queryClient = useQueryClient();
   const client = useHostRuntimeClient(hostId ?? "");
   const openProject = useOpenProject(hostId);
   const cloneGithubProject = useCloneGithubProject(hostId);
@@ -81,6 +86,19 @@ export function useAddProjectActions(input: {
         setState((state) => failAddProjectSubmission(state, outcome.error));
         return;
       }
+      // Opened from a project: the repository joins it, and the project's page stays in front.
+      if (groupId) {
+        try {
+          await client?.setProjectGroup(outcome.project.projectId, groupId);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Unable to add to the project";
+          setState((state) => failAddProjectSubmission(state, message));
+          return;
+        }
+        await invalidateProjectGroups(queryClient, serverId);
+        onClose();
+        return;
+      }
       onClose();
       usePanelStore.getState().showMobileAgent();
       router.push(
@@ -92,7 +110,7 @@ export function useAddProjectActions(input: {
         }),
       );
     },
-    [onClose, setState],
+    [client, groupId, onClose, queryClient, setState],
   );
 
   const openFolder = useCallback(

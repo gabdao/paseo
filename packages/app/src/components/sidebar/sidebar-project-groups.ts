@@ -21,3 +21,24 @@ export function splitProjectsByGroup<T extends { groupKey?: string | null }>(
   }
   return { byGroup, ungrouped };
 }
+
+/** The projects in each sidebar folder, folders by name, and those in none, kept in order. */
+export function splitGroupsByFolder<T extends { folder: string | null }>(
+  groups: readonly T[],
+): { folders: { name: string; groups: T[] }[]; loose: T[] } {
+  const byFolder = new Map<string, T[]>();
+  const loose: T[] = [];
+  for (const group of groups) {
+    if (!group.folder) loose.push(group);
+    else byFolder.set(group.folder, [...(byFolder.get(group.folder) ?? []), group]);
+  }
+  const folders = [...byFolder.entries()]
+    .map(([name, members]) => ({ name, groups: members }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  return { folders, loose };
+}
+
+/** The key a folder's folded state is stored under, apart from projects' and repositories'. */
+export function folderCollapseKey(folder: string): string {
+  return JSON.stringify(["folder", folder]);
+}

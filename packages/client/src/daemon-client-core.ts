@@ -114,6 +114,8 @@ import type {
   PaseoWorktreeListResponse,
   PaseoWorktreeArchiveResponse,
   ProjectGroup,
+  ProjectTicket,
+  ProjectTicketStatus,
   ProjectIconSource,
   ProjectIconResponse,
   ProjectIconGetResponse,
@@ -4174,7 +4176,7 @@ export class DaemonClientCore {
 
   /** Makes a project group, or renames the one `groupId` names. */
   async saveProjectGroup(
-    input: { groupId?: string; name: string },
+    input: { groupId?: string; name: string; folder?: string | null },
     requestId?: string,
   ): Promise<ProjectGroup> {
     const payload =
@@ -4210,6 +4212,50 @@ export class DaemonClientCore {
       },
     );
     if (!payload.accepted) throw new Error(payload.error ?? "setProjectGroup rejected");
+  }
+
+  /** A project group's tickets, oldest first. */
+  async listProjectTickets(groupId: string, requestId?: string): Promise<ProjectTicket[]> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"project.ticket.list.response">({
+        requestId,
+        message: { type: "project.ticket.list.request", groupId },
+      });
+    if (payload.error) throw new Error(payload.error);
+    return payload.tickets;
+  }
+
+  /** Makes a ticket in a project group, or changes the one `ticketId` names. */
+  async saveProjectTicket(
+    input: {
+      ticketId?: string;
+      groupId: string;
+      title: string;
+      description: string;
+      status: ProjectTicketStatus;
+      labels?: string[];
+    },
+    requestId?: string,
+  ): Promise<ProjectTicket> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"project.ticket.save.response">({
+        requestId,
+        message: { type: "project.ticket.save.request", ...input },
+      });
+    if (!payload.accepted || !payload.ticket) {
+      throw new Error(payload.error ?? "saveProjectTicket rejected");
+    }
+    return payload.ticket;
+  }
+
+  /** Deletes a ticket. */
+  async deleteProjectTicket(ticketId: string, requestId?: string): Promise<void> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"project.ticket.delete.response">({
+        requestId,
+        message: { type: "project.ticket.delete.request", ticketId },
+      });
+    if (!payload.accepted) throw new Error(payload.error ?? "deleteProjectTicket rejected");
   }
 
   async setProjectIcon(

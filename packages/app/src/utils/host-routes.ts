@@ -408,6 +408,16 @@ export function buildHostRootRoute(serverId: string) {
   return `/h/${encodeSegment(normalized)}` as const;
 }
 
+/** The page of a project group (the user's project): its tickets and its repositories. */
+export function buildProjectGroupRoute(serverId: string, groupId: string) {
+  const base = buildHostRootRoute(serverId);
+  const normalizedGroupId = trimNonEmpty(groupId);
+  if (base === "/" || !normalizedGroupId) {
+    return "/" as const;
+  }
+  return `${base}/project/${encodeSegment(normalizedGroupId)}` as const;
+}
+
 export function buildHostOpenProjectRoute(serverId: string) {
   const base = buildHostRootRoute(serverId);
   if (base === "/") {

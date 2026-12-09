@@ -3091,6 +3091,12 @@ export class Session {
         return this.handleProjectGroupDeleteRequest(msg);
       case "project.group.set.request":
         return this.handleProjectGroupSetRequest(msg);
+      case "project.ticket.list.request":
+        return this.handleProjectTicketListRequest(msg);
+      case "project.ticket.save.request":
+        return this.handleProjectTicketSaveRequest(msg);
+      case "project.ticket.delete.request":
+        return this.handleProjectTicketDeleteRequest(msg);
       default:
         return undefined;
     }
@@ -4512,7 +4518,13 @@ export class Session {
         type: "project.group.list.response",
         payload: {
           requestId,
-          groups: groups.map(({ groupId, name, createdAt }) => ({ groupId, name, createdAt })),
+          groups: groups.map(({ groupId, name, folder, labels, createdAt }) => ({
+            groupId,
+            name,
+            folder,
+            labels,
+            createdAt,
+          })),
           error: null,
         },
       });
@@ -4541,7 +4553,13 @@ export class Session {
           ? {
               requestId,
               accepted: true,
-              group: { groupId: saved.groupId, name: saved.name, createdAt: saved.createdAt },
+              group: {
+                groupId: saved.groupId,
+                name: saved.name,
+                folder: saved.folder,
+                labels: saved.labels,
+                createdAt: saved.createdAt,
+              },
               error: null,
             }
           : { requestId, accepted: false, group: null, error: "Project not found" },
@@ -4619,6 +4637,85 @@ export class Session {
         "session: project.group.set.request error",
       );
       reject(getErrorMessageOr(error, "Failed to move the repository"));
+    }
+  }
+
+  /** Answers a project group's tickets. */
+  private async handleProjectTicketListRequest(
+    request: Extract<SessionInboundMessage, { type: "project.ticket.list.request" }>,
+  ): Promise<void> {
+    const { groupId, requestId } = request;
+    try {
+      const tickets = await projectGroupStoreFor(this.paseoHome).listTickets(groupId);
+      this.emit({
+        type: "project.ticket.list.response",
+        payload: { requestId, groupId, tickets, error: null },
+      });
+    } catch (error) {
+      this.emit({
+        type: "project.ticket.list.response",
+        payload: {
+          requestId,
+          groupId,
+          tickets: [],
+          error: getErrorMessageOr(error, "Failed to list tickets"),
+        },
+      });
+    }
+  }
+
+  /** Makes a ticket in a project group, or changes one. */
+  private async handleProjectTicketSaveRequest(
+    request: Extract<SessionInboundMessage, { type: "project.ticket.save.request" }>,
+  ): Promise<void> {
+    const { requestId, type: _type, ...input } = request;
+    try {
+      const ticket = await projectGroupStoreFor(this.paseoHome).saveTicket(input);
+      this.emit({
+        type: "project.ticket.save.response",
+        payload: ticket
+          ? { requestId, accepted: true, ticket, error: null }
+          : { requestId, accepted: false, ticket: null, error: "Ticket not found" },
+      });
+    } catch (error) {
+      this.emit({
+        type: "project.ticket.save.response",
+        payload: {
+          requestId,
+          accepted: false,
+          ticket: null,
+          error: getErrorMessageOr(error, "Failed to save the ticket"),
+        },
+      });
+    }
+  }
+
+  /** Deletes a ticket. */
+  private async handleProjectTicketDeleteRequest(
+    request: Extract<SessionInboundMessage, { type: "project.ticket.delete.request" }>,
+  ): Promise<void> {
+    const { ticketId, requestId } = request;
+    try {
+      const deleted = await projectGroupStoreFor(this.paseoHome).deleteTicket(ticketId);
+      this.emit({
+        type: "project.ticket.delete.response",
+        payload: {
+          requestId,
+          ticketId,
+          accepted: deleted,
+          error: deleted ? null : "Ticket not found",
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "project.ticket.delete.response",
+        payload: {
+          requestId,
+          ticketId,
+          accepted: false,
+          error: getErrorMessageOr(error, "Failed to delete the ticket"),
+        },
+      });
     }
   }
 
