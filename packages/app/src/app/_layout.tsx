@@ -11,6 +11,7 @@ import {
   ShellLayoutProvider,
   useShellLayout,
 } from "@/shell-layout/provider";
+import { RegionSlot } from "@/shell-layout/region-slot";
 import type { ShellIntent } from "@/shell-layout/types";
 import { AddHostProvider, AddHostFlowHost } from "@/hosts/add-host";
 import { HostRefusalSheetHost } from "@/hosts/host-refusal-sheet";
@@ -68,7 +69,6 @@ import { AppearanceStyleBoundary } from "@/components/appearance-style-boundary"
 import { LeftSidebar } from "@/components/left-sidebar";
 import { WindowSidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import { DesktopWindowControls } from "@/components/desktop/window-controls";
-import { WINDOW_OVERLAY_HOST_DATASET } from "@/components/desktop/titlebar-drag-region";
 import { SidebarModelProvider } from "@/components/sidebar/sidebar-model";
 import { WorkspacePinShortcutHandler } from "@/components/workspace-pin-shortcut-handler";
 import { WorkspaceArchiveShortcutHandler } from "@/components/workspace-archive-shortcut-handler";
@@ -456,7 +456,7 @@ function AppShellLayoutProvider({
   const hasTopLeftWindowControls = useHasWindowChromeObstruction("top-left");
   const settingsSuspension = useSettingsSidebarSuspension();
   const { inSidebar: leadingUsageItemShown } = useUsageInSidebar();
-  const hasMountedDesktopSidebar = useLatchedBoolean(chromeEnabled);
+  const hasMountedSidebar = useLatchedBoolean(chromeEnabled);
 
   const intent = useMemo<ShellIntent>(
     () => ({
@@ -474,12 +474,12 @@ function AppShellLayoutProvider({
       floatingHeaderEligible: isWorkspaceRoute,
       hasTopLeftWindowControls,
       leadingUsageItemShown,
-      leadingMounted: hasMountedDesktopSidebar && !isWorkspaceFocusModeEnabled,
+      leadingMounted: hasMountedSidebar,
       consumesWideTopInset: isWeb,
     }),
     [
       chromeEnabled,
-      hasMountedDesktopSidebar,
+      hasMountedSidebar,
       hasTopLeftWindowControls,
       isSettingsRoute,
       isWorkspaceFocusModeEnabled,
@@ -519,7 +519,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   const isWorkspaceRoute = parseHostWorkspaceRouteFromPathname(pathname) !== null;
   const isWorkspaceFocusModeEnabled = isWorkspaceRoute && isFocusModeEnabled;
   const chromeEnabled = chromeEnabledOverride ?? daemons.length > 0;
-  const hasMountedDesktopSidebar = useLatchedBoolean(chromeEnabled);
+  const hasMountedSidebar = useLatchedBoolean(chromeEnabled);
   const toggleAgentList = isCompactLayout ? toggleMobileAgentList : toggleDesktopAgentList;
   // TODO: stop matching pathname here as a branch. `chromeEnabled` should not
   // conflate workspace/project-specific chrome (sidebar, mobile gesture) with
@@ -536,19 +536,17 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   });
   useGlobalNewWorkspaceAction();
 
-  const desktopSidebarMounted = hasMountedDesktopSidebar && !isWorkspaceFocusModeEnabled;
   const desktopSidebarVisible = layout.leading.placement === "dock";
   const sidebarPresentation: LeftSidebarPresentation = layout.leading.suspended
     ? "suspended"
     : layout.leading.placement;
-  const sidebarVisible = layout.leading.visible;
   const sidebarCorners = layout.chromeCorners.leading;
   const contentCorners =
     !isCompactLayout && sidebarCorners === "top-left" ? ("top-right" as const) : ("both" as const);
   const sidebarToggleOwner = layout.chromeCorners.sidebarToggleOwner;
   const sidebarChrome = (
     <SidebarChrome
-      mounted={isCompactLayout ? chromeEnabled : desktopSidebarMounted}
+      mounted={hasMountedSidebar}
       presentation={sidebarPresentation}
       keyboardShortcutsEnabled={keyboardShortcutsEnabled}
     />
@@ -559,9 +557,9 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   }
   const workspaceChrome = (
     <WindowLayoutSurface compact={isCompactLayout} style={rowStyle}>
-      {!isCompactLayout ? (
+      <RegionSlot geometry={layout.leading} testID="leading-region-slot">
         <WindowChromeRegion corners={sidebarCorners}>{themedSidebarChrome}</WindowChromeRegion>
-      ) : null}
+      </RegionSlot>
       <WindowLayoutDivisionGap
         layout={divisionLayout}
         sidebarVisible={desktopSidebarVisible}
@@ -599,11 +597,6 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <DesktopWindowControls />
         <FloatingPanelPortalHost />
       </AppearanceStyleBoundary>
-      {isCompactLayout ? (
-        <CompactSidebarHost visible={sidebarVisible} interactive={chromeEnabled}>
-          {themedSidebarChrome}
-        </CompactSidebarHost>
-      ) : null}
       <AppearanceStyleBoundary>
         <DownloadToast />
         <RosettaCalloutSource />
@@ -645,35 +638,6 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   );
 }
 
-// Keep native scroll ranges and gesture hosts intact while Settings covers the sidebar.
-function CompactSidebarHost({
-  visible,
-  interactive,
-  children,
-}: {
-  visible: boolean;
-  interactive: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <View
-      collapsable={false}
-      dataSet={visible ? WINDOW_OVERLAY_HOST_DATASET : undefined}
-      style={[
-        layoutStyles.compactSidebarHost,
-        { opacity: visible ? 1 : 0 },
-        // DOM descendants can override pointer-events:none.
-        isWeb && !visible && { display: "none" },
-      ]}
-      pointerEvents={interactive ? "box-none" : "none"}
-      accessibilityElementsHidden={!interactive}
-      importantForAccessibility={interactive ? "auto" : "no-hide-descendants"}
-    >
-      {children}
-    </View>
-  );
-}
-
 function AppContainerLifetime({
   children,
   sidebarGesturesEnabled,
@@ -701,7 +665,6 @@ function SidebarChrome({
   presentation: LeftSidebarPresentation;
   keyboardShortcutsEnabled: boolean;
 }) {
-  const isCompactLayout = useIsCompactFormFactor();
   const isMobileActive = useIsMobilePanelActive("agent-list");
   const overlay = presentation === "overlay";
   const active = resolveSidebarActivity(
@@ -715,9 +678,7 @@ function SidebarChrome({
       active={active}
       keyboardNavigationActive={keyboardShortcutsEnabled && hardwareKeyboardPresent}
     >
-      {mounted || presentation === "suspended" ? (
-        <LeftSidebar active={active} desktopOverlay={overlay && !isCompactLayout} />
-      ) : null}
+      {mounted || presentation === "suspended" ? <LeftSidebar active={active} /> : null}
       <WorkspaceShortcutTargetsSubscriber enabled={keyboardShortcutsEnabled} />
     </SidebarModelProvider>
   );
@@ -1097,7 +1058,6 @@ export default function RootLayout() {
 }
 
 const layoutStyles = StyleSheet.create((theme) => ({
-  compactSidebarHost: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 },
   surfaceFill: {
     flex: 1,
     backgroundColor: theme.colors.surface0,

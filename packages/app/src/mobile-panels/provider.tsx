@@ -1,5 +1,7 @@
 import { useLeadingRegionLayout } from "@/shell-layout/provider";
+import type { RegionPlacement } from "@/shell-layout/types";
 import { useViewportSnapshot } from "@/shell-layout/viewport-context";
+import { isCompactViewportWidth } from "@/shell-layout/viewport-model";
 import { subscribeMobilePanelSelection } from "./selection";
 
 import {
@@ -78,13 +80,34 @@ function createSettledPanelStore(panel: MobilePanelView) {
 
 const SettledPanelContext = createContext(createSettledPanelStore("agent"));
 
+function resolveEffectiveMobilePanelTarget(input: {
+  currentTarget: MobilePanelView;
+  leadingPlacement: RegionPlacement;
+  leadingSuspended: boolean;
+  isCompact: boolean;
+}): MobilePanelView {
+  if (
+    input.currentTarget === "agent-list" &&
+    (input.leadingPlacement === "overlay" || input.leadingSuspended)
+  ) {
+    return "agent-list";
+  }
+  if (input.currentTarget === "file-explorer" && input.isCompact) {
+    return "file-explorer";
+  }
+  return "agent";
+}
+
 export function MobilePanelsProvider({ children }: { children: ReactNode }) {
   const leading = useLeadingRegionLayout();
-  const { width: windowWidth } = useViewportSnapshot();
+  const viewport = useViewportSnapshot();
+  const windowWidth = viewport.width;
+  const isCompact = isCompactViewportWidth(viewport.width);
   const leftPanelWidth = leading.width;
   const leadingDisallowsOverlay = !leading.suspended && leading.placement !== "overlay";
   const shouldSnapLeadingRef = useRef(leading.suspended || leadingDisallowsOverlay);
   shouldSnapLeadingRef.current = leading.suspended || leadingDisallowsOverlay;
+  const prevViewportRef = useRef(viewport);
   const initialSelection = useRef(usePanelStore.getState().mobilePanel).current;
   const position = useSharedValue(getMobilePanelAnchor(initialSelection.target));
   const motionState = useSharedValue(createMobilePanelMotionState(initialSelection));
@@ -176,21 +199,58 @@ export function MobilePanelsProvider({ children }: { children: ReactNode }) {
     [animateTransition, motionState, publishActivePanel],
   );
 
-  const snapLeadingClosedOnUI = useCallback(() => {
-    "worklet";
-    if (motionState.value.target === "agent-list" || position.value < 0) {
-      cancelAnimation(position);
-      position.value = 0;
-    }
-  }, [motionState, position]);
+  const snapToTargetOnUI = useCallback(
+    (target: MobilePanelView, revision: number) => {
+      "worklet";
+      const transition = transitionMobilePanel(motionState.value, {
+        type: "viewport.snap",
+        target,
+        revision,
+      });
+      motionState.value = transition.state;
+      animateTransition(transition);
+    },
+    [animateTransition, motionState],
+  );
 
-  // When a rotation or toggle docks/hides the leading sidebar, snap any stale left overlay anchor
-  // to 0 before first paint (pure worklet update — zero React state change or double render).
+  // Whenever ViewportSnapshot changes (rotate, fold, resize) or leading stops presenting as an
+  // overlay (e.g. docking on toggle), synchronously cancel any in-flight animation or mid-swipe
+  // gesture and snap directly to the new settled ShellLayout anchor.
   useLayoutEffect(() => {
-    if (leadingDisallowsOverlay) {
-      scheduleOnUI(snapLeadingClosedOnUI);
+    const viewportChanged = prevViewportRef.current !== viewport;
+    prevViewportRef.current = viewport;
+    if (!viewportChanged && !leadingDisallowsOverlay) {
+      return;
     }
-  }, [leadingDisallowsOverlay, snapLeadingClosedOnUI]);
+    const selection = usePanelStore.getState().mobilePanel;
+    const settledTarget = resolveEffectiveMobilePanelTarget({
+      currentTarget: selection.target,
+      leadingPlacement: leading.placement,
+      leadingSuspended: leading.suspended,
+      isCompact,
+    });
+    if (
+      !viewportChanged &&
+      settledTarget === selection.target &&
+      settledPanel.getState() === settledTarget
+    ) {
+      // Leading disallowed overlay while already closed — still snap any in-flight drag back to 0.
+      scheduleOnUI(snapToTargetOnUI, settledTarget, selection.revision);
+      return;
+    }
+    scheduleOnUI(snapToTargetOnUI, settledTarget, selection.revision);
+    if (settledPanel.getState() !== settledTarget) {
+      settledPanel.setState(settledTarget);
+    }
+  }, [
+    isCompact,
+    leading.placement,
+    leading.suspended,
+    leadingDisallowsOverlay,
+    settledPanel,
+    snapToTargetOnUI,
+    viewport,
+  ]);
 
   useEffect(() => {
     return subscribeMobilePanelSelection(

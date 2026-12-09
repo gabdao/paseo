@@ -324,3 +324,43 @@ it("lands an explicit destination while the sidebar is suspended without a slide
     },
   });
 });
+
+it("snaps an active mid-swipe gesture or in-flight overlay immediately on viewport change", () => {
+  const initial = createMobilePanelMotionState({ target: "agent", revision: 3 });
+  const dragging = transitionMobilePanel(initial, {
+    type: "gesture.begin",
+    origin: "agent",
+  }).state;
+  expect(dragging.gesture).not.toBeNull();
+
+  const snapped = transitionMobilePanel(dragging, {
+    type: "viewport.snap",
+    target: "agent",
+    revision: 3,
+  });
+  expect(snapped).toEqual({
+    immediateTarget: "agent",
+    state: {
+      target: "agent",
+      revision: 3,
+      gesture: null,
+      motionTarget: "agent",
+      settledTarget: "agent",
+    },
+  });
+
+  // In-flight opening animation also snaps cleanly to the settled target on rotation/unfold
+  const opening = transitionMobilePanel(initial, {
+    type: "command",
+    selection: { target: "agent-list", revision: 4 },
+  }).state;
+  const snappedClosed = transitionMobilePanel(opening, {
+    type: "viewport.snap",
+    target: "agent",
+    revision: 4,
+  });
+  expect(snappedClosed.immediateTarget).toBe("agent");
+  expect(snappedClosed.state.settledTarget).toBe("agent");
+  expect(snappedClosed.state.motionTarget).toBe("agent");
+  expect(snappedClosed.state.gesture).toBeNull();
+});
