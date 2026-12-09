@@ -363,6 +363,29 @@ export const PASEO_TOOL_CATALOG = {
     context: field("name", "id"),
     detail: { promptField: "prompt", inputOrder: AUTOMATION_FIELDS },
   },
+  list_tickets: {
+    label: "List tickets",
+    completedLabel: "Listed tickets",
+    context: field("status"),
+  },
+  create_ticket: {
+    label: "Create ticket",
+    completedLabel: "Created ticket",
+    context: field("title"),
+    detail: { inputOrder: ["title", "description", "status", "labels"] },
+  },
+  update_ticket: {
+    label: "Update ticket",
+    completedLabel: "Updated ticket",
+    context: field("title", "status"),
+    detail: { inputOrder: ["ticketId", "title", "description", "status", "labels"] },
+  },
+  start_ticket: {
+    label: "Start ticket",
+    completedLabel: "Started ticket",
+    context: field("ticketId"),
+    detail: { inputOrder: ["ticketId", "repositories"] },
+  },
   list_schedules: { label: "List schedules", completedLabel: "Listed schedules" },
   inspect_schedule: {
     label: "Inspect schedule",

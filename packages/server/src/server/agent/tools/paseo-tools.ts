@@ -17,6 +17,7 @@ import { stat } from "node:fs/promises";
 import { z } from "zod";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { ensureValidJson } from "../../json-utils.js";
+import { registerProjectTicketTools } from "./project-ticket-tools.js";
 import { CompactUsageReportSchema, projectCompactUsageReport } from "./usage-projection.js";
 import type { TargetUsageReport } from "../../plugins/usage-sources/index.js";
 import { applyRecordPatch } from "../../record-patch.js";
@@ -3973,6 +3974,24 @@ function createToolCatalog(
       };
     },
   );
+
+  registerProjectTicketTools({
+    registerTool,
+    paseoHome: options.paseoHome,
+    callerProject: async () => {
+      const workspaceId = resolveCallerAgent()?.workspaceId;
+      const workspace = workspaceId ? await options.workspaceRegistry?.get(workspaceId) : null;
+      const project = workspace ? await options.projectRegistry?.get(workspace.projectId) : null;
+      if (!project) {
+        throw new PaseoToolInputError("This conversation has no project to read tickets from");
+      }
+      return project;
+    },
+    listProjects: async () => (await options.projectRegistry?.list()) ?? [],
+    createDirectoryWorkspace: options.createDirectoryWorkspace
+      ? (cwd, title, projectId) => options.createDirectoryWorkspace!(cwd, title, projectId)
+      : undefined,
+  });
 
   registerPluginTools({
     agentManager,

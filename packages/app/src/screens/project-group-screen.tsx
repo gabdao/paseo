@@ -17,6 +17,11 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useToast } from "@/contexts/toast-context";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { useHostProjects } from "@/projects/host-projects";
+import { useStartProjectConversation, useStartTicket } from "@/projects/start-ticket";
+import { shortDate } from "@/projects/ticket-dates";
+import { useWorkspaceFields } from "@/stores/session-store-hooks";
+import { buildHostWorkspaceRoute } from "@/utils/host-routes";
+import { router, type Href } from "expo-router";
 import {
   useProjectGroup,
   useProjectGroupActions,
@@ -32,7 +37,7 @@ import { toErrorMessage } from "@/utils/error-messages";
 // done, and the repositories it gathers. A ticket opens in a sheet where it is written, moved
 // between columns and deleted.
 
-type Tab = "tickets" | "repositories";
+type Tab = "tickets" | "conversations" | "repositories";
 
 const STATUSES: readonly ProjectTicketStatus[] = ["todo", "in_progress", "done"];
 
@@ -50,6 +55,7 @@ export function ProjectGroupScreen({
   const tabs = useMemo(
     () => [
       { value: "tickets" as const, label: t("projectPage.tabs.tickets") },
+      { value: "conversations" as const, label: t("projectPage.tabs.conversations") },
       { value: "repositories" as const, label: t("projectPage.tabs.repositories") },
     ],
     [t],
@@ -67,7 +73,9 @@ export function ProjectGroupScreen({
             style={styles.tabs}
             testID="project-page-tabs"
           />
-          {tab === "tickets" ? <TicketBoard group={group} /> : <RepositoryList group={group} />}
+          {tab === "tickets" ? <TicketBoard group={group} /> : null}
+          {tab === "conversations" ? <ConversationList group={group} /> : null}
+          {tab === "repositories" ? <RepositoryList group={group} /> : null}
         </View>
       ) : (
         <View style={styles.center}>
@@ -95,6 +103,12 @@ function TicketBoard({ group }: { group: ProjectGroupView }) {
   const [grouping, setGrouping] = useState<TicketGrouping>("status");
   const [editing, setEditing] = useState<Editing>(null);
   const close = useCallback(() => setEditing(null), []);
+  const [starting, setStarting] = useState<ProjectTicket | null>(null);
+  const closeStart = useCallback(() => setStarting(null), []);
+  const startTicket = useCallback((ticket: ProjectTicket) => {
+    setEditing(null);
+    setStarting(ticket);
+  }, []);
   const openNew = useCallback(
     (target: { status: ProjectTicketStatus; labels: string[] }) =>
       setEditing({ ticket: null, ...target }),
@@ -175,7 +189,10 @@ function TicketBoard({ group }: { group: ProjectGroupView }) {
         onNew={openNew}
         onMove={move}
       />
-      {editing ? <TicketSheet group={group} editing={editing} onClose={close} /> : null}
+      {editing ? (
+        <TicketSheet group={group} editing={editing} onClose={close} onStart={startTicket} />
+      ) : null}
+      {starting ? <StartTicketSheet group={group} ticket={starting} onClose={closeStart} /> : null}
     </View>
   );
 }
@@ -184,10 +201,13 @@ function TicketSheet({
   group,
   editing,
   onClose,
+  onStart,
 }: {
   group: ProjectGroupView;
   editing: NonNullable<Editing>;
   onClose: () => void;
+  /** Opens the start sheet for a saved ticket that isn't done. */
+  onStart: (ticket: ProjectTicket) => void;
 }) {
   const { t } = useTranslation();
   const actions = useProjectTicketActions(group.serverId, group.groupId);
@@ -242,6 +262,9 @@ function TicketSheet({
     }),
     [existing, t],
   );
+  const handleStart = useCallback(() => {
+    if (existing) onStart(existing);
+  }, [existing, onStart]);
   const footer = useMemo(
     () => (
       <View style={styles.footer}>
@@ -251,6 +274,16 @@ function TicketSheet({
           </Button>
         ) : null}
         <View style={styles.footerSpacer} />
+        {existing && existing.status !== "done" ? (
+          <Button
+            variant="outline"
+            onPress={handleStart}
+            disabled={saving}
+            testID="project-ticket-start"
+          >
+            {t("projectPage.tickets.start")}
+          </Button>
+        ) : null}
         <Button variant="secondary" onPress={onClose} disabled={saving}>
           {t("common.actions.cancel")}
         </Button>
@@ -265,7 +298,7 @@ function TicketSheet({
         </Button>
       </View>
     ),
-    [canSave, existing, handleDelete, handleSave, onClose, saving, t],
+    [canSave, existing, handleDelete, handleSave, handleStart, onClose, saving, t],
   );
 
   return (
@@ -311,6 +344,120 @@ function TicketSheet({
           testID="project-ticket-status"
         />
       </Field>
+    </AdaptiveModalSheet>
+  );
+}
+
+/**
+ * Starting a ticket: which of the project's repositories the work changes (all, to begin with).
+ * Each gets a worktree on the ticket's branch; the others are there to be read.
+ */
+function StartTicketSheet({
+  group,
+  ticket,
+  onClose,
+}: {
+  group: ProjectGroupView;
+  ticket: ProjectTicket;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const start = useStartTicket();
+  const serverIds = useMemo(() => [group.serverId], [group.serverId]);
+  const repositories = useHostProjects(serverIds);
+  const members = useMemo(
+    () =>
+      repositories.flatMap((repository) => {
+        const placement = repository.hosts.find((host) => host.serverId === group.serverId);
+        return placement && repository.groupKey === group.key
+          ? [
+              {
+                key: repository.viewKey,
+                name: repository.projectName,
+                path: "",
+                projectId: placement.projectId,
+                inGroup: false,
+              },
+            ]
+          : [];
+      }),
+    [repositories, group.serverId, group.key],
+  );
+  const [unticked, setUnticked] = useState<ReadonlySet<string>>(() => new Set());
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const chosen = members.filter((member) => !unticked.has(member.projectId));
+  const toggle = useCallback((projectId: string) => {
+    setUnticked((current) => {
+      const next = new Set(current);
+      if (!next.delete(projectId)) next.add(projectId);
+      return next;
+    });
+  }, []);
+  const handleStart = useCallback(async () => {
+    if (chosen.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await start({
+        serverId: group.serverId,
+        ticket,
+        projectIds: chosen.map((member) => member.projectId),
+      });
+      onClose();
+    } catch (failure) {
+      setError(toErrorMessage(failure));
+      setBusy(false);
+    }
+  }, [chosen, group.serverId, onClose, start, ticket]);
+
+  const header = useMemo<SheetHeader>(() => ({ title: t("projectPage.tickets.startTitle") }), [t]);
+  const footer = useMemo(
+    () => (
+      <View style={styles.footer}>
+        <View style={styles.footerSpacer} />
+        <Button variant="secondary" onPress={onClose} disabled={busy}>
+          {t("common.actions.cancel")}
+        </Button>
+        <Button
+          variant="default"
+          onPress={handleStart}
+          disabled={chosen.length === 0 || busy}
+          loading={busy}
+          testID="project-ticket-start-confirm"
+        >
+          {t("projectPage.tickets.start")}
+        </Button>
+      </View>
+    ),
+    [busy, chosen.length, handleStart, onClose, t],
+  );
+
+  return (
+    <AdaptiveModalSheet
+      header={header}
+      visible
+      onClose={onClose}
+      footer={footer}
+      desktopMaxWidth={480}
+      testID="project-ticket-start-sheet"
+    >
+      <Text style={styles.cardTitle}>{ticket.title}</Text>
+      <Field label={t("projectPage.tickets.startRepositories")} error={error}>
+        {members.length === 0 ? (
+          <Text style={styles.muted}>{t("projectPage.tickets.startNoRepository")}</Text>
+        ) : (
+          members.map((member) => (
+            <RepositoryRow
+              key={member.key}
+              row={member}
+              ticked={!unticked.has(member.projectId)}
+              onMove={toggle}
+            />
+          ))
+        )}
+      </Field>
+      <Text style={styles.muted}>{t("projectPage.tickets.startHint")}</Text>
     </AdaptiveModalSheet>
   );
 }
@@ -427,6 +574,97 @@ function chipOnStyle({ hovered = false }: { hovered?: boolean }) {
   return [styles.chip, styles.chipOn, hovered && styles.cardHovered];
 }
 
+/** The project's conversations: every workspace of its repositories, ticket work included. */
+function ConversationList({ group }: { group: ProjectGroupView }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const startConversation = useStartProjectConversation();
+  const serverIds = useMemo(() => [group.serverId], [group.serverId]);
+  const repositories = useHostProjects(serverIds);
+  const rows = useMemo(
+    () =>
+      repositories
+        .filter((repository) => repository.groupKey === group.key)
+        .flatMap((repository) =>
+          repository.workspaceKeys.map((key) => ({
+            key,
+            workspaceId: key.slice(group.serverId.length + 1),
+            repository: repository.projectName,
+          })),
+        ),
+    [repositories, group.key, group.serverId],
+  );
+  const handleNew = useCallback(() => {
+    startConversation({
+      serverId: group.serverId,
+      groupId: group.groupId,
+      projectName: group.name,
+    }).catch((error) => toast.error(toErrorMessage(error)));
+  }, [group.groupId, group.name, group.serverId, startConversation, toast]);
+
+  return (
+    <ScrollView contentContainerStyle={styles.repositories}>
+      <View style={styles.boardBar}>
+        <Text style={styles.muted}>{t("projectPage.conversations.hint")}</Text>
+        <Button variant="default" onPress={handleNew} testID="project-conversation-new">
+          {t("projectPage.conversations.new")}
+        </Button>
+      </View>
+      {rows.length === 0 ? (
+        <Text style={styles.muted}>{t("projectPage.conversations.none")}</Text>
+      ) : (
+        rows.map((row) => (
+          <ConversationRow
+            key={row.key}
+            serverId={group.serverId}
+            workspaceId={row.workspaceId}
+            repository={row.repository}
+          />
+        ))
+      )}
+    </ScrollView>
+  );
+}
+
+function ConversationRow({
+  serverId,
+  workspaceId,
+  repository,
+}: {
+  serverId: string;
+  workspaceId: string;
+  repository: string;
+}) {
+  const { i18n } = useTranslation();
+  const fields = useWorkspaceFields(serverId, workspaceId, (workspace) => ({
+    name: workspace.title || workspace.name,
+    status: workspace.status,
+    at: (workspace.lastUserMessageAt ?? workspace.createdAt)?.toISOString() ?? null,
+  }));
+  const handlePress = useCallback(() => {
+    router.navigate(buildHostWorkspaceRoute(serverId, workspaceId) as Href);
+  }, [serverId, workspaceId]);
+  if (!fields) return null;
+  return (
+    <Pressable
+      style={rowStyle}
+      onPress={handlePress}
+      accessibilityRole="link"
+      testID={`project-conversation-${workspaceId}`}
+    >
+      <View style={styles.rowText}>
+        <Text style={styles.cardTitle} numberOfLines={1}>
+          {fields.name}
+        </Text>
+        <Text style={styles.muted} numberOfLines={1}>
+          {repository}
+        </Text>
+      </View>
+      {fields.at ? <Text style={styles.muted}>{shortDate(fields.at, i18n.language)}</Text> : null}
+    </Pressable>
+  );
+}
+
 /** The host's repositories, ticked when they are in this project; a press moves one in or out. */
 function RepositoryList({ group }: { group: ProjectGroupView }) {
   const { t } = useTranslation();
@@ -487,31 +725,34 @@ function RepositoryList({ group }: { group: ProjectGroupView }) {
 
 function RepositoryRow({
   row,
+  ticked,
   onMove,
 }: {
   row: { key: string; name: string; path: string; projectId: string; inGroup: boolean };
+  /** Overrides `row.inGroup` as the tick, for a list that ticks something else. */
+  ticked?: boolean;
   onMove: (projectId: string, inGroup: boolean) => void;
 }) {
-  const handlePress = useCallback(
-    () => onMove(row.projectId, row.inGroup),
-    [onMove, row.inGroup, row.projectId],
-  );
+  const on = ticked ?? row.inGroup;
+  const handlePress = useCallback(() => onMove(row.projectId, on), [onMove, on, row.projectId]);
   return (
     <Pressable
       style={rowStyle}
       onPress={handlePress}
       accessibilityRole="checkbox"
-      accessibilityState={row.inGroup ? CHECKED : UNCHECKED}
+      accessibilityState={on ? CHECKED : UNCHECKED}
       testID={`project-repository-${row.key}`}
     >
-      <View style={[styles.checkbox, row.inGroup && styles.checkboxOn]}>
-        {row.inGroup ? <DensityIcon icon={Check} size="xs" color="foreground" /> : null}
+      <View style={[styles.checkbox, on && styles.checkboxOn]}>
+        {on ? <DensityIcon icon={Check} size="xs" color="foreground" /> : null}
       </View>
       <View style={styles.rowText}>
         <Text style={styles.cardTitle}>{row.name}</Text>
-        <Text style={styles.muted} numberOfLines={1}>
-          {row.path}
-        </Text>
+        {row.path ? (
+          <Text style={styles.muted} numberOfLines={1}>
+            {row.path}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );

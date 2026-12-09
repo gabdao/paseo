@@ -1340,12 +1340,24 @@ export const ru: TranslationResources = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "Все беседы репозиториев проекта, включая работу над тикетами.",
+      new: "Новая беседа о проекте",
+      none: "Пока нет бесед.",
+    },
     loading: "Проект",
     tabs: {
+      conversations: "Беседы",
       tickets: "Тикеты",
       repositories: "Репозитории",
     },
     tickets: {
+      start: "Начать",
+      startTitle: "Начать тикет",
+      startRepositories: "Репозитории, которые меняет работа",
+      startNoRepository: "В проекте пока нет репозиториев: добавьте их во вкладке «Репозитории».",
+      startHint:
+        "Каждый отмеченный репозиторий получает копию в ветке тикета; остальные доступны для чтения. Беседа начинается с тикета на последней использованной модели.",
       byStatus: "По статусу",
       byLabel: "По метке",
       noLabel: "Без метки",
@@ -1449,6 +1461,7 @@ export const ru: TranslationResources = {
       clear: "Очистить фильтры",
     },
     projectGroups: {
+      projectConversation: "Новая беседа о проекте",
       moveToFolder: "Переместить в папку…",
       newFolder: "Или новая папка",
       folderPlaceholder: "Название папки",

@@ -18,6 +18,8 @@ const ProjectGroupRecordSchema = z.object({
   name: z.string(),
   // The sidebar folder the project sits in; null at the top level. A folder is only a name.
   folder: z.string().nullable().default(null),
+  // The project's own folder (project-home.ts), set the first time it is made so a rename keeps it.
+  homePath: z.string().nullable().default(null),
   // The labels the project's tickets can carry, in the order they were first used.
   labels: z.array(ProjectLabelSchema).default([]),
   createdAt: z.string(),
@@ -95,12 +97,21 @@ export class ProjectGroupStore {
             groupId: newId("grp"),
             name,
             folder: folder ?? null,
+            homePath: null,
             labels: [],
             createdAt: now,
             updatedAt: now,
           };
       records.set(record.groupId, record);
       return record;
+    });
+  }
+
+  /** Records where a group's own folder is. */
+  setHomePath(groupId: string, homePath: string): Promise<void> {
+    return this.groups.mutate((records) => {
+      const group = records.get(groupId);
+      if (group) records.set(groupId, { ...group, homePath });
     });
   }
 

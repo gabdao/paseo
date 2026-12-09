@@ -8,6 +8,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Folder from "lucide-react-native/icons/folder";
 import FolderPlus from "lucide-react-native/icons/folder-plus";
 import LayoutList from "lucide-react-native/icons/layout-list";
+import MessageSquarePlus from "lucide-react-native/icons/message-square-plus";
 import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import Pencil from "lucide-react-native/icons/pencil";
 import Plus from "lucide-react-native/icons/plus";
@@ -28,6 +29,7 @@ import {
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { useToast } from "@/contexts/toast-context";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
+import { useStartProjectConversation } from "@/projects/start-ticket";
 import type {
   SidebarProjectEntry,
   SidebarWorkspacePlacement,
@@ -35,15 +37,11 @@ import type {
 import { useProjectGroupActions, type ProjectGroupView } from "@/projects/project-groups";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { toErrorMessage } from "@/utils/error-messages";
-import {
-  buildNewWorkspaceRoute,
-  buildProjectGroupRoute,
-  buildProjectSettingsRoute,
-} from "@/utils/host-routes";
+import { buildNewWorkspaceRoute, buildProjectGroupRoute } from "@/utils/host-routes";
 import { folderCollapseKey, groupCollapseKey, splitGroupsByFolder } from "./sidebar-project-groups";
 
 // The top of the sidebar's project list: the user's projects, each with the conversations
-// (workspaces) of its repositories under it. A project's name opens its page (tickets and
+// (workspaces) of its repositories under it; the repositories themselves are on the project's page. A project's name opens its page (tickets and
 // repositories); its + starts a conversation in one of its repositories; its menu renames or
 // deletes it. Repositories in no project stay in the list below.
 
@@ -103,17 +101,6 @@ export function SidebarProjectGroupSection({
         />
         {collapsed ? null : (
           <View style={styles.members}>
-            {repositories.map((repository) => (
-              <RepositoryRow
-                key={repository.viewKey}
-                repository={repository}
-                serverId={group.serverId}
-                onNavigate={onNavigate}
-              />
-            ))}
-            {repositories.length > 0 && workspaces.length > 0 ? (
-              <View style={styles.divider} />
-            ) : null}
             {workspaces.length > 0 ? (
               workspaces.map((workspace) => (
                 <View key={workspace.workspaceKey}>{renderWorkspace(workspace)}</View>
@@ -219,6 +206,15 @@ function ProjectGroupRow({
     },
     [group.serverId, onNavigate],
   );
+  const startConversation = useStartProjectConversation();
+  const startProjectConversation = useCallback(() => {
+    onNavigate?.();
+    startConversation({
+      serverId: group.serverId,
+      groupId: group.groupId,
+      projectName: group.name,
+    }).catch((error) => toast.error(toErrorMessage(error)));
+  }, [group.groupId, group.name, group.serverId, onNavigate, startConversation, toast]);
   const openAddRepository = useOpenAddProject();
   const addRepository = useCallback(
     () => openAddRepository(group.serverId, group.groupId),
@@ -278,6 +274,14 @@ function ProjectGroupRow({
           width={260}
           sheetTitle={t("sidebar.projectGroups.newConversation")}
         >
+          <DropdownMenuItem
+            leading={chatIcon}
+            onSelect={startProjectConversation}
+            testID={`sidebar-project-group-converse-${group.groupId}`}
+          >
+            {t("sidebar.projectGroups.projectConversation")}
+          </DropdownMenuItem>
+          {repositories.length > 0 ? <DropdownMenuSeparator /> : null}
           <DropdownMenuLabel>{t("sidebar.projectGroups.newConversationIn")}</DropdownMenuLabel>
           {repositories.map((repository) => (
             <StartInRepositoryItem
@@ -322,6 +326,7 @@ function ProjectGroupRow({
   );
 }
 
+const chatIcon = <DensityIcon icon={MessageSquarePlus} size="xs" color="foregroundMuted" />;
 const folderIcon = <DensityIcon icon={Folder} size="xs" color="foregroundMuted" />;
 const folderPlusIcon = <DensityIcon icon={FolderPlus} size="xs" color="foregroundMuted" />;
 const openIcon = <DensityIcon icon={LayoutList} size="xs" color="foregroundMuted" />;
@@ -409,43 +414,6 @@ function FolderRow({
 
 const COLLAPSED = { expanded: false };
 const EXPANDED = { expanded: true };
-
-/** One of a project's repositories, a quiet line above its conversations; it opens its settings. */
-function RepositoryRow({
-  repository,
-  serverId,
-  onNavigate,
-}: {
-  repository: SidebarProjectEntry;
-  serverId: string;
-  onNavigate?: () => void;
-}) {
-  const placement = repository.hosts.find((host) => host.serverId === serverId);
-  const handlePress = useCallback(() => {
-    if (!placement) return;
-    onNavigate?.();
-    router.navigate(buildProjectSettingsRoute(serverId, placement.projectId) as Href);
-  }, [onNavigate, placement, serverId]);
-  return (
-    <Pressable
-      style={repositoryRowStyle}
-      onPress={handlePress}
-      accessibilityRole="link"
-      testID={`sidebar-project-group-repository-${repository.viewKey}`}
-    >
-      <DensityIcon icon={Folder} size="xs" color="foregroundMuted" />
-      <Text style={styles.repositoryName} numberOfLines={1}>
-        {repository.projectName}
-      </Text>
-    </Pressable>
-  );
-}
-
-function repositoryRowStyle({
-  hovered = false,
-}: PressableStateCallbackType & { hovered?: boolean }) {
-  return [styles.repositoryRow, hovered && styles.iconButtonHovered];
-}
 
 /** "New conversation in" one of the project's repositories. */
 function StartInRepositoryItem({
@@ -692,27 +660,6 @@ const styles = StyleSheet.create((theme) => ({
   members: {
     paddingLeft: theme.spacing[2],
     paddingBottom: theme.spacing[2],
-  },
-  repositoryRow: {
-    minHeight: 26,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-    paddingLeft: theme.spacing[2],
-    paddingRight: theme.spacing[2],
-    borderRadius: theme.borderRadius.md,
-  },
-  repositoryName: {
-    flex: 1,
-    minWidth: 0,
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-  },
-  divider: {
-    height: 1,
-    marginVertical: theme.spacing[1],
-    marginHorizontal: theme.spacing[2],
-    backgroundColor: theme.colors.border,
   },
   row: {
     minHeight: 32,

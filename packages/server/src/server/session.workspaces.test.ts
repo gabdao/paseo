@@ -8703,6 +8703,27 @@ test("project groups: make one, put a repository in it, give it tickets, rename 
   expect(last("project.ticket.save.response")).toMatchObject({ accepted: false });
 
   await session.handleMessage({
+    type: "project.ticket.start.request",
+    ticketId: ticket.ticketId,
+    projectIds: [],
+    requestId: "req-start-none",
+  });
+  expect(last("project.ticket.start.response")).toMatchObject({
+    accepted: false,
+    error: "Choose at least one repository to change",
+  });
+  await session.handleMessage({
+    type: "project.ticket.start.request",
+    ticketId: "tkt_missing",
+    projectIds: [project.projectId],
+    requestId: "req-start-missing",
+  });
+  expect(last("project.ticket.start.response")).toMatchObject({
+    accepted: false,
+    error: "Ticket not found",
+  });
+
+  await session.handleMessage({
     type: "project.group.delete.request",
     groupId,
     requestId: "req-delete",

@@ -1321,12 +1321,24 @@ export const ar: TranslationResources = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "كل محادثات مستودعات المشروع، بما فيها العمل على التذاكر.",
+      new: "محادثة مشروع جديدة",
+      none: "لا توجد محادثات بعد.",
+    },
     loading: "المشروع",
     tabs: {
+      conversations: "المحادثات",
       tickets: "التذاكر",
       repositories: "المستودعات",
     },
     tickets: {
+      start: "بدء",
+      startTitle: "بدء التذكرة",
+      startRepositories: "المستودعات التي يغيّرها العمل",
+      startNoRepository: "لا يحتوي هذا المشروع على مستودعات بعد: أضف واحدًا في المستودعات.",
+      startHint:
+        "يحصل كل مستودع محدد على نسخة على فرع التذكرة؛ والبقية للقراءة. تبدأ المحادثة بالتذكرة على آخر نموذج مستخدم.",
       byStatus: "حسب الحالة",
       byLabel: "حسب التسمية",
       noLabel: "بلا تسمية",
@@ -1429,6 +1441,7 @@ export const ar: TranslationResources = {
       clear: "مسح عوامل التصفية",
     },
     projectGroups: {
+      projectConversation: "محادثة مشروع جديدة",
       moveToFolder: "نقل إلى مجلد…",
       newFolder: "أو مجلد جديد",
       folderPlaceholder: "اسم المجلد",

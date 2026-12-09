@@ -1328,12 +1328,24 @@ export const ko: TranslationResources = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "프로젝트 저장소의 모든 대화(티켓 작업 포함).",
+      new: "새 프로젝트 대화",
+      none: "아직 대화가 없습니다.",
+    },
     loading: "프로젝트",
     tabs: {
+      conversations: "대화",
       tickets: "티켓",
       repositories: "저장소",
     },
     tickets: {
+      start: "시작",
+      startTitle: "티켓 시작",
+      startRepositories: "작업이 변경하는 저장소",
+      startNoRepository: "이 프로젝트에는 아직 저장소가 없습니다. 저장소 탭에서 추가하세요.",
+      startHint:
+        "선택한 저장소마다 티켓 브랜치의 복사본이 만들어지고, 나머지는 읽기용입니다. 대화는 마지막으로 사용한 모델에서 티켓으로 시작합니다.",
       byStatus: "상태별",
       byLabel: "라벨별",
       noLabel: "라벨 없음",
@@ -1436,6 +1448,7 @@ export const ko: TranslationResources = {
       clear: "필터 지우기",
     },
     projectGroups: {
+      projectConversation: "새 프로젝트 대화",
       moveToFolder: "폴더로 이동…",
       newFolder: "또는 새 폴더",
       folderPlaceholder: "폴더 이름",

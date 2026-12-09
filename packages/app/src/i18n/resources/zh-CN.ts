@@ -1313,12 +1313,24 @@ export const zhCN: TranslationResources = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "项目各仓库的所有对话，包括工单工作。",
+      new: "新建项目对话",
+      none: "还没有对话。",
+    },
     loading: "项目",
     tabs: {
+      conversations: "对话",
       tickets: "工单",
       repositories: "仓库",
     },
     tickets: {
+      start: "开始",
+      startTitle: "开始工单",
+      startRepositories: "此工作要修改的仓库",
+      startNoRepository: "此项目还没有仓库：请在“仓库”中添加。",
+      startHint:
+        "每个勾选的仓库都会在工单分支上获得一份副本；其他仓库仅供阅读。对话以工单开始，使用上次的模型。",
       byStatus: "按状态",
       byLabel: "按标签",
       noLabel: "无标签",
@@ -1421,6 +1433,7 @@ export const zhCN: TranslationResources = {
       clear: "清除筛选",
     },
     projectGroups: {
+      projectConversation: "新建项目对话",
       moveToFolder: "移到文件夹…",
       newFolder: "或新建文件夹",
       folderPlaceholder: "文件夹名称",

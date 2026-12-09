@@ -1358,12 +1358,24 @@ export const es: TranslationResources = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "Todas las conversaciones de los repositorios del proyecto, incluido el trabajo en tickets.",
+      new: "Nueva conversación del proyecto",
+      none: "Aún no hay conversaciones.",
+    },
     loading: "Proyecto",
     tabs: {
+      conversations: "Conversaciones",
       tickets: "Tickets",
       repositories: "Repositorios",
     },
     tickets: {
+      start: "Empezar",
+      startTitle: "Empezar el ticket",
+      startRepositories: "Repositorios que cambia el trabajo",
+      startNoRepository: "Este proyecto aún no tiene repositorios: añade uno en Repositorios.",
+      startHint:
+        "Cada repositorio marcado tiene su copia en la rama del ticket; los demás están para leerse. La conversación empieza con el ticket, en el último modelo usado.",
       byStatus: "Por estado",
       byLabel: "Por etiqueta",
       noLabel: "Sin etiqueta",
@@ -1466,6 +1478,7 @@ export const es: TranslationResources = {
       clear: "Borrar filtros",
     },
     projectGroups: {
+      projectConversation: "Nueva conversación del proyecto",
       moveToFolder: "Mover a una carpeta…",
       newFolder: "O una carpeta nueva",
       folderPlaceholder: "Nombre de la carpeta",

@@ -1332,12 +1332,24 @@ export const en = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "Every conversation of the project's repositories, ticket work included.",
+      new: "New project conversation",
+      none: "No conversation yet.",
+    },
     loading: "Project",
     tabs: {
+      conversations: "Conversations",
       tickets: "Tickets",
       repositories: "Repositories",
     },
     tickets: {
+      start: "Start",
+      startTitle: "Start the ticket",
+      startRepositories: "Repositories the work changes",
+      startNoRepository: "This project has no repository yet: add one in Repositories.",
+      startHint:
+        "Each ticked repository gets its own copy on the ticket's branch; the others are there to be read. The conversation starts with the ticket, on the model you last used.",
       byStatus: "By status",
       byLabel: "By label",
       noLabel: "No label",
@@ -1440,6 +1452,7 @@ export const en = {
       clear: "Clear filters",
     },
     projectGroups: {
+      projectConversation: "New project conversation",
       moveToFolder: "Move to a folder…",
       newFolder: "Or a new folder",
       folderPlaceholder: "Folder name",

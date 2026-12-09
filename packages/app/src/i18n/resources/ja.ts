@@ -1335,12 +1335,25 @@ export const ja: TranslationResources = {
     },
   },
   projectPage: {
+    conversations: {
+      hint: "プロジェクトのリポジトリのすべての会話（チケットの作業を含む）。",
+      new: "プロジェクトの新しい会話",
+      none: "まだ会話がありません。",
+    },
     loading: "プロジェクト",
     tabs: {
+      conversations: "会話",
       tickets: "チケット",
       repositories: "リポジトリ",
     },
     tickets: {
+      start: "開始",
+      startTitle: "チケットを開始",
+      startRepositories: "作業で変更するリポジトリ",
+      startNoRepository:
+        "このプロジェクトにはまだリポジトリがありません。「リポジトリ」で追加してください。",
+      startHint:
+        "チェックしたリポジトリはチケットのブランチにコピーが作られ、その他は参照用です。会話はチケットから、最後に使ったモデルで始まります。",
       byStatus: "ステータス別",
       byLabel: "ラベル別",
       noLabel: "ラベルなし",
@@ -1444,6 +1457,7 @@ export const ja: TranslationResources = {
       clear: "フィルターをクリア",
     },
     projectGroups: {
+      projectConversation: "プロジェクトの新しい会話",
       moveToFolder: "フォルダへ移動…",
       newFolder: "または新しいフォルダ",
       folderPlaceholder: "フォルダ名",
