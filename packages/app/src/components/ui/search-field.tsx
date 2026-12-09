@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import Search from "lucide-react-native/icons/search";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { FormTextInput } from "@/components/ui/form-field";
@@ -89,14 +90,20 @@ export const SearchField = forwardRef<EditingTextInputHandle, SearchFieldProps>(
       if (value === "" && inputRef.current?.getText()) inputRef.current.replaceText("");
     }, [value]);
 
+    const isCompact = useIsCompactFormFactor();
     const card = variant === "card";
     const leading = useMemo(() => {
       const icon = <ThemedSearch size={ICON_SIZE.sm} uniProps={mutedColorMapping} />;
       return card ? <View style={styles.leadingSlot}>{icon}</View> : icon;
     }, [card]);
     const fieldStyle = useMemo(
-      () => [styles.field, fullWidth && styles.fieldFullWidth, card && styles.fieldCard],
-      [card, fullWidth],
+      () => [
+        styles.field,
+        fullWidth && styles.fieldFullWidth,
+        card && styles.fieldCard,
+        card && (isCompact ? styles.fieldCardCompact : styles.fieldCardWide),
+      ],
+      [card, fullWidth, isCompact],
     );
 
     return (
@@ -139,8 +146,13 @@ const styles = StyleSheet.create((theme) => ({
     height: 46,
     minHeight: 46,
     paddingVertical: 0,
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[3] },
     borderRadius: theme.borderRadius.lg,
+  },
+  fieldCardCompact: {
+    paddingHorizontal: theme.spacing[4],
+  },
+  fieldCardWide: {
+    paddingHorizontal: theme.spacing[3],
   },
   leadingSlot: {
     width: 16,
