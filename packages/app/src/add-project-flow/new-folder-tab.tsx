@@ -42,7 +42,7 @@ export function useNewFolderTab(input: {
       unavailable: canCreate ? null : "Update the host to create folders",
       nameError,
       primary: {
-        label: "Create project",
+        label: "Create repository",
         submit: canCreate && previewName ? () => actions.createFolder(name, location) : null,
       },
     }),
@@ -83,7 +83,7 @@ export function NewFolderTab({
           initialValue={name}
           onChangeText={onNameChange}
           onSubmitEditing={isWeb ? undefined : (view.primary.submit ?? undefined)}
-          placeholder="my-project"
+          placeholder="my-repository"
           accessibilityLabel="Folder name"
           autoFocus={autoFocus}
           autoCapitalize="none"

@@ -180,8 +180,8 @@ export async function expectProjectContextMenuActions(
   projectViewKey: string,
 ): Promise<void> {
   const menu = page.getByTestId(`sidebar-project-context-menu-${projectViewKey}`);
-  await expect(menu.getByRole("menuitem", { name: "Open project settings" })).toBeVisible();
-  await expect(menu.getByRole("menuitem", { name: "Remove project" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Open repository settings" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Remove repository" })).toBeVisible();
 }
 
 export async function selectWorkspaceInSidebar(page: Page, workspaceId: string): Promise<void> {

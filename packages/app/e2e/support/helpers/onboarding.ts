@@ -124,7 +124,7 @@ export async function skipSetup(page: Page): Promise<void> {
 
 /** Adds a folder through the regular Add project flow, opened from the setup's Projects step. */
 export async function addProjectFromSetup(page: Page, projectPath: string): Promise<void> {
-  await setupModal(page).getByRole("button", { name: "Add project", exact: true }).click();
+  await setupModal(page).getByRole("button", { name: "Add repository", exact: true }).click();
   await expect(addProjectFlow(page)).toBeVisible({ timeout: 30_000 });
   await expectAddProjectTab(page, "existing");
   await addProjectFlowInput(page).fill(projectPath);

@@ -288,7 +288,7 @@ test.describe("New workspace flow", () => {
       await projectTrigger.click();
 
       const addProject = page.getByTestId("new-workspace-project-picker-add-project");
-      await expect(addProject).toContainText("Add project");
+      await expect(addProject).toContainText("Add repository");
       await expect(addProject).toContainText(/(?:⌘|Ctrl\+)O/);
       await addProject.click();
 

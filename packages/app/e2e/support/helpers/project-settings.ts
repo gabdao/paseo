@@ -32,7 +32,7 @@ function getSessionMessage(message: WebSocketMessage): Record<string, unknown> |
 export async function openProjects(page: Page): Promise<void> {
   await gotoAppShell(page);
   await openSettings(page);
-  await page.getByRole("button", { name: "Projects", exact: true }).click();
+  await page.getByRole("button", { name: "Repositories", exact: true }).click();
   await expect(page).toHaveURL(buildProjectsSettingsRoute(getServerId()));
 }
 
@@ -89,7 +89,7 @@ export async function clickReloadProjectSettings(page: Page): Promise<void> {
 // --- Project edit sheet (name + icon) ---
 
 export async function openProjectEditSheet(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Edit project", exact: true }).click();
+  await page.getByRole("button", { name: "Edit repository", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Project name" })).toBeVisible();
 }
 

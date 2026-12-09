@@ -28,7 +28,7 @@ test("project and workspace kebabs open action sheets on compact layouts", async
       /^Sort/,
       /^Title/,
       "Show",
-      "Project",
+      "Repository",
       "Show background",
     ]);
     await closeMenuSheet(page);
@@ -40,7 +40,7 @@ test("project and workspace kebabs open action sheets on compact layouts", async
     await expect(page.getByRole("button", { name: "Bottom sheet backdrop" }).first()).toBeVisible({
       timeout: 10_000,
     });
-    await expect(page.getByText("Project actions", { exact: true })).toBeVisible();
+    await expect(page.getByText("Repository actions", { exact: true })).toBeVisible();
     await closeMenuSheet(page);
 
     const workspaceRow = page.getByTestId(

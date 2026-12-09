@@ -226,7 +226,7 @@ export function AddProjectFlow({ request, onClose }: AddProjectFlowProps) {
   const selectableHosts = useMemo(() => selectableAddProjectHosts(state), [state]);
   const header = useMemo(
     () => ({
-      title: "Add project",
+      title: "Add repository",
       titleTestID: "add-project-flow-title",
       actions:
         selectableHosts.length > 1 && state.hostId ? (
@@ -391,7 +391,7 @@ function HostPill({
         ref={anchorRef}
         variant="badge"
         label="Host"
-        accessibilityLabel="Project host"
+        accessibilityLabel="Repository host"
         tooltip="Host"
         icon={renderIcon}
         value={label}

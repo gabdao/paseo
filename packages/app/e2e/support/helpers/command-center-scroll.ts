@@ -91,16 +91,16 @@ export async function expectPrimaryCommandCenterActions(panel: Locator): Promise
     if ("shortcut" in action) await expect(row).toContainText(action.shortcut);
   }
 
-  await expect(panel.getByRole("button").filter({ hasText: "Add project" })).toHaveCount(0);
+  await expect(panel.getByRole("button").filter({ hasText: "Add repository" })).toHaveCount(0);
   await expect(panel.getByRole("button").filter({ hasText: "Home" })).toHaveCount(0);
 
   const input = panel.getByTestId("command-center-input");
   await input.fill("add project");
-  await expect(panel.getByRole("button").filter({ hasText: "Add project" })).toBeVisible();
+  await expect(panel.getByRole("button").filter({ hasText: "Add repository" })).toBeVisible();
   await expect(panel.getByRole("button").filter({ hasText: "Home" })).toHaveCount(0);
   await input.fill("home");
   await expect(panel.getByRole("button").filter({ hasText: "Home" })).toBeVisible();
-  await expect(panel.getByRole("button").filter({ hasText: "Add project" })).toHaveCount(0);
+  await expect(panel.getByRole("button").filter({ hasText: "Add repository" })).toHaveCount(0);
   await input.fill("import");
   await expect(panel.getByRole("button").filter({ hasText: "Import session" })).toBeVisible();
   await expect(panel.getByRole("button").filter({ hasText: "Home" })).toHaveCount(0);

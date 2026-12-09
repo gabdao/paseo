@@ -48,7 +48,7 @@ function isTypedChoice(choice: GithubRepositoryChoice | undefined): boolean {
 
 function cloneEmptyText(host: AddProjectHost, query: string): string {
   if (!host.canSearchGithubRepositories) return "Paste a Git URL or owner/repo";
-  return query.trim() ? "No matching projects" : "Search GitHub or paste a Git URL";
+  return query.trim() ? "No matching repositories" : "Search GitHub or paste a Git URL";
 }
 
 export interface CloneTabView extends AddProjectTabView {
@@ -56,7 +56,7 @@ export interface CloneTabView extends AddProjectTabView {
   destination: string;
 }
 
-const CLONE_UNAVAILABLE = "Update the host to clone projects";
+const CLONE_UNAVAILABLE = "Update the host to clone repositories";
 
 export function useCloneTab(input: {
   state: AddProjectFlowState;
@@ -116,7 +116,7 @@ export function useCloneTab(input: {
       location,
       destination,
       primary: {
-        label: "Clone project",
+        label: "Clone repository",
         submit: repository ? () => actions.clone(repository, location) : null,
       },
     };

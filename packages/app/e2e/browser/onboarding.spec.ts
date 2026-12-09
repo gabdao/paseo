@@ -297,7 +297,7 @@ test("setup suggests the repos the user already ran agents in", async ({ page },
   try {
     await openAppAsNewUser(page, host);
     await expectSetupStep(page, "Welcome to Paseo");
-    await goToSetupStep(page, "Projects");
+    await goToSetupStep(page, "Repositories");
     await expectSetupStep(page, "Add your projects");
 
     await test.step("the repo, its subfolder and its worktree become one checked row", async () => {
@@ -318,7 +318,7 @@ test("setup suggests the repos the user already ran agents in", async ({ page },
       await expect(setupPrimaryButton(page, "Add 2 projects")).toBeVisible();
       await expect(setupModal(page).getByRole("button", { name: "Continue" })).toHaveCount(0);
       await expect(
-        setupModal(page).getByRole("button", { name: "Add project", exact: true }),
+        setupModal(page).getByRole("button", { name: "Add repository", exact: true }),
       ).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("8-project-suggestions.png") });
       await projectSuggestion(page, repoName).click();

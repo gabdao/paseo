@@ -9,8 +9,8 @@ export const gotoHome = async (page: Page) => {
   await gotoAppShell(page);
   const composer = page.getByRole("textbox", { name: "Message agent..." }).first();
   const entryButton = page
-    .getByText("Add a project", { exact: true })
-    .or(page.getByText("Add project", { exact: true }))
+    .getByText("Add a repository", { exact: true })
+    .or(page.getByText("Add repository", { exact: true }))
     .or(page.getByText("New agent", { exact: true }))
     .first();
 

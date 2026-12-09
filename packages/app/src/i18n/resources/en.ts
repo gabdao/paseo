@@ -115,9 +115,9 @@ export const en = {
       open: "Open {{name}}",
       openInSidePane: "Open {{name}} in side pane",
       openInFocusedPane: "Open {{name}} in focused pane",
-      addProject: "Add project",
+      addProject: "Add repository",
       home: "Home",
-      groupByProject: "Group by project",
+      groupByProject: "Group by repository",
       groupByStatus: "Group by status",
       copyBrowserHostName: "Copy browser host name",
       profileGroupLabel: "Profile",
@@ -1338,7 +1338,7 @@ export const en = {
       readFailed: "Could not load your sidebar view preference.",
       agentUnavailable: "Agent is no longer available",
       terminalUnavailable: "Terminal is no longer available",
-      projectUnavailable: "Project is no longer available",
+      projectUnavailable: "Repository is no longer available",
     },
     statusGroupAccessibility: "{{label}} group",
     statusBucket: {
@@ -1362,7 +1362,7 @@ export const en = {
       },
       grouping: {
         label: "Grouping",
-        project: "Project",
+        project: "Repository",
         status: "Status",
         labels: "Labels",
       },
@@ -1374,7 +1374,7 @@ export const en = {
       show: {
         label: "Show",
         branch: "Branch",
-        project: "Project",
+        project: "Repository",
         host: "Host",
         changeRequest: "Pull request",
         checks: "Checks",
@@ -1394,8 +1394,8 @@ export const en = {
         all: "All hosts",
       },
       projectFilter: {
-        label: "Project",
-        all: "All projects",
+        label: "Repository",
+        all: "All repositories",
       },
     },
     filterEmpty: {
@@ -1429,7 +1429,7 @@ export const en = {
       searchPlaceholder: "Search hosts...",
     },
     actions: {
-      addProject: "Add project",
+      addProject: "Add repository",
       newWorkspace: "New workspace",
       hosts: "Hosts",
       settings: "Settings",
@@ -1459,21 +1459,21 @@ export const en = {
       title: "Set up worktree scripts",
       description:
         "Add setup commands so new worktrees can install dependencies and prepare themselves automatically.",
-      openProjectSettings: "Open project settings",
+      openProjectSettings: "Open repository settings",
     },
     project: {
       actions: {
-        menu: "Project actions",
-        openSettings: "Open project settings",
+        menu: "Repository actions",
+        openSettings: "Open repository settings",
         openNewWindow: "Open in new window",
         openNewWindowFailed: "Couldn't open a new window",
         openFolder: "Open in file manager",
         openFolderFailed: "Couldn't open folder",
-        remove: "Remove project",
+        remove: "Remove repository",
         removing: "Removing...",
       },
       confirmations: {
-        removeTitle: "Remove project?",
+        removeTitle: "Remove repository?",
         removeMessage:
           'Remove "{{projectName}}" from the sidebar?\n\nFiles on disk will not be changed.',
         removeConfirm: "Remove",
@@ -1482,11 +1482,11 @@ export const en = {
       toasts: {
         hostDisconnected: "Host is not connected",
         removeFailed: "Failed to remove some workspaces",
-        updateHostToRemove: "Update the host to remove projects.",
+        updateHostToRemove: "Update the host to remove repositories.",
       },
       empty: {
-        title: "No projects yet",
-        description: "Add a project to get started",
+        title: "No repositories yet",
+        description: "Add a repository to get started",
       },
     },
     workspace: {
@@ -1558,13 +1558,13 @@ export const en = {
     title: "New workspace",
     create: "Create",
     isolation: {
-      local: "Project directory",
+      local: "Repository directory",
       worktree: "New worktree",
       existing: "Existing worktree",
       label: "Isolation",
     },
     fields: {
-      project: "Project",
+      project: "Repository",
       branch: "Branch",
       baseNotApplicable: "Not applicable",
       host: "Host",
@@ -1576,12 +1576,12 @@ export const en = {
       composerStateRequired: "Composer state is required",
       selectModel: "Select a model",
       branchInProjectDirectory:
-        "{{branch}} is checked out in the project directory. Choose Project directory to work on it, or branch off it.",
+        "{{branch}} is checked out in the repository directory. Choose Repository directory to work on it, or branch off it.",
       branchInWorktree:
         "{{branch}} is checked out in {{path}}. Choose that worktree under Existing worktree, or branch off it.",
     },
     tooltips: {
-      project: "Choose the project",
+      project: "Choose the repository",
       host: "Choose the host",
       isolation: "Choose the isolation level",
       startingRef: "Choose where to start from",
@@ -1610,7 +1610,7 @@ export const en = {
       branch: "Branch",
       pullRequest: "Pull request",
       pullRequest_mr: "Merge request",
-      inProjectDirectory: "In project directory",
+      inProjectDirectory: "In repository directory",
       inWorktree: "In a worktree",
       title: "Start from",
     },
@@ -1841,7 +1841,7 @@ export const en = {
   openProject: {
     tiles: {
       addProject: {
-        title: "Add a project",
+        title: "Add a repository",
         description: "Open a folder on your machine",
       },
       importSession: {
@@ -1861,12 +1861,12 @@ export const en = {
   projectPicker: {
     placeholder: "Type to search...",
     browse: "Browse…",
-    opening: "Opening project...",
+    opening: "Opening repository...",
     searching: "Searching...",
     empty: "Start typing a path",
     errors: {
       directory_not_found: "Directory not found.",
-      open_failed: "Could not open project.",
+      open_failed: "Could not open repository.",
     },
     openPath: "Open path",
   },
@@ -1900,7 +1900,7 @@ export const en = {
     providerCommandsFailed: "Couldn't load {{provider}} commands",
     filesFailed: "Couldn't search files",
     skillTag: "Skill",
-    chooseProjectForCommands: "Choose a project to see commands",
+    chooseProjectForCommands: "Choose a repository to see commands",
     chooseModelForCommands: "Select a model to see commands",
   },
   loadOlderHistory: {
@@ -1918,7 +1918,7 @@ export const en = {
     title: "Create workspace",
     errors: {
       failedCreateWorktree: "Failed to create worktree",
-      failedOpenProject: "Failed to open project",
+      failedOpenProject: "Failed to open repository",
       selectModel: "Select a model",
       hostDisconnected: "Host is not connected",
       pendingRequired: "No workspace setup is pending",
@@ -1944,17 +1944,17 @@ export const en = {
           description: "Paseo runs the agent CLIs already on this computer",
         },
         projects: {
-          label: "Projects",
-          title: "Add your projects",
+          label: "Repositories",
+          title: "Add your repositories",
           description: "Where do you want your agents to work on",
-          addProject: "Add project",
+          addProject: "Add repository",
           added: "Added",
           suggestions: {
             loading: "Looking for folders you've worked in",
-            empty: "No recent projects found",
+            empty: "No recent repositories found",
             lastUsed: "Last used {{time}}",
-            addSelected_one: "Add {{count}} project",
-            addSelected_other: "Add {{count}} projects",
+            addSelected_one: "Add {{count}} repository",
+            addSelected_other: "Add {{count}} repositories",
             adding: "Adding…",
             addFailed: "Couldn't add this folder",
           },
@@ -2752,9 +2752,9 @@ export const en = {
     addHost: "Add host",
     manageHosts: "Manage hosts",
     enableBuiltInDaemon: "Enable built-in daemon",
-    projects: "Projects",
+    projects: "Repositories",
     projectList: {
-      hostLoadFailed: "Couldn't load projects from host {{hostName}}: {{message}}",
+      hostLoadFailed: "Couldn't load repositories from host {{hostName}}: {{message}}",
       editProject: "Edit {{projectName}}",
     },
     groupInfo: "About {{title}}",
@@ -2896,7 +2896,7 @@ export const en = {
       sendFailedTitle: "Unable to send test notification",
     },
     hostSections: {
-      projects: "Projects",
+      projects: "Repositories",
       connections: "Connections",
       agents: "Agents",
       tools: "Tools & prompts",
@@ -3311,7 +3311,7 @@ export const en = {
         footer: {
           title: "Footer",
           description:
-            "Choose which rows appear at the bottom of the sidebar and in what order. Add project and the icon row always show",
+            "Choose which rows appear at the bottom of the sidebar and in what order. Add repository and the icon row always show",
         },
         moveUp: "Move up",
         moveDown: "Move down",
@@ -3375,13 +3375,13 @@ export const en = {
       },
       sections: {
         general: "General",
-        workspaces: "Projects & Workspaces",
+        workspaces: "Repositories & Workspaces",
         tabsPanes: "Tabs & Panes",
         layout: "Layout",
         agentInput: "Agent Input",
       },
       help: {
-        openProject: "Open project",
+        openProject: "Open repository",
         newWorkspace: "New workspace",
         newWorktree: "New worktree",
         archiveWorkspace: "Archive workspace",
@@ -3426,7 +3426,7 @@ export const en = {
         sendMessage: "Send message",
         queueMessage: "Queue message",
         muteUnmuteVoiceMode: "Mute/unmute voice mode",
-        switchProject: "Switch project",
+        switchProject: "Switch repository",
       },
       helpNotes: {
         showKeyboardShortcuts: "Available when focus is not in a text field or terminal.",
@@ -3919,24 +3919,24 @@ export const en = {
       },
     },
     project: {
-      noEditableTarget: "This project isn't editable on this host.",
-      backToProjects: "Back to projects",
+      noEditableTarget: "This repository isn't editable on this host.",
+      backToProjects: "Back to repositories",
       edit: {
-        title: "Edit project",
+        title: "Edit repository",
         name: "Name",
-        nameLabel: "Project name",
+        nameLabel: "Repository name",
         icon: "Icon",
         chooseImage: "Choose image",
         useAutomatic: "Use automatic",
         imageUrl: "Image or website URL",
         save: "Save changes",
-        savedToast: "Project updated",
+        savedToast: "Repository updated",
       },
       readFailures: {
         invalidTitle: "paseo.json couldn't be parsed",
         invalidDescription: "Fix the file on disk, then reload.",
-        missingTitle: "This host doesn't have this project",
-        missingSingleHost: "The selected host has no record of this project.",
+        missingTitle: "This host doesn't have this repository",
+        missingSingleHost: "The selected host has no record of this repository.",
         transportTitle: "Couldn't load paseo.json",
         transportFallback: "The host didn't respond.",
         failedTitle: "Couldn't load paseo.json",
@@ -3944,7 +3944,7 @@ export const en = {
       },
       worktree: {
         title: "Worktree lifecycle hooks",
-        info: "Commands that run when a worktree is created or torn down for this project",
+        info: "Commands that run when a worktree is created or torn down for this repository",
         docs: "Docs",
         docsTooltip:
           "See docs for more details and the environment variables available to these commands",
@@ -3958,7 +3958,7 @@ export const en = {
       },
       scripts: {
         title: "Scripts",
-        info: "Long-running services and one-off commands you can launch from any agent in this project",
+        info: "Long-running services and one-off commands you can launch from any agent in this repository",
         empty: "No scripts yet.",
         untitled: "Untitled script",
         port: "port {{port}}",
@@ -3984,7 +3984,7 @@ export const en = {
       },
       metadata: {
         title: "Metadata generation",
-        info: "Project-specific instructions injected into the AI prompts Paseo uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
+        info: "Repository-specific instructions injected into the AI prompts Paseo uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
         branchName: "Branch names",
         branchNamePlaceholder: "Prefix branches with feat/ or fix/, mb/ for personal branches",
         commitMessage: "Commit messages",
@@ -4002,7 +4002,7 @@ export const en = {
         reload: "Reload",
         tryAgain: "Try again",
         save: "Save",
-        saved: "Project saved",
+        saved: "Repository saved",
         saving: "Saving...",
         cancel: "Cancel",
       },

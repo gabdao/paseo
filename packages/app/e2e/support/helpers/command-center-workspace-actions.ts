@@ -44,7 +44,7 @@ export async function expectDefaultWorkspaceActions(panel: Locator): Promise<voi
   await expect(action(panel, "New terminal")).toHaveCount(0);
   await expect(action(panel, "Split pane right")).toHaveCount(0);
   await expect(action(panel, "Home")).toHaveCount(0);
-  await expect(action(panel, "Add project")).toHaveCount(0);
+  await expect(action(panel, "Add repository")).toHaveCount(0);
 }
 
 export async function expectWorkspaceActionsAvailableThroughSearch(panel: Locator): Promise<void> {

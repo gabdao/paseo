@@ -67,7 +67,7 @@ export function useExistingTab(input: {
   const activePath = paths[activeIndex]?.path ?? null;
 
   return useMemo<AddProjectTabView>(() => {
-    const unavailable = canAddProject ? null : "Update the host to add projects";
+    const unavailable = canAddProject ? null : "Update the host to add repositories";
     let notice: AddProjectTabView["notice"] = null;
     if (unavailable) notice = { kind: "empty", text: unavailable };
     else if (search.error) notice = { kind: "error", text: search.error };
@@ -79,7 +79,7 @@ export function useExistingTab(input: {
       notice,
       unavailable,
       primary: {
-        label: "Open project",
+        label: "Open repository",
         submit: activePath ? () => actions.openFolder(activePath) : null,
       },
     };

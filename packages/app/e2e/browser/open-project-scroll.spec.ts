@@ -3,7 +3,7 @@ import { test, expect } from "../support/fixtures";
 
 async function openProjectHome(page: Page) {
   await page.goto("/open-project");
-  await expect(page.getByText("Add a project", { exact: true })).toBeVisible();
+  await expect(page.getByText("Add a repository", { exact: true })).toBeVisible();
 }
 
 async function scrollToHomeFooter(page: Page) {

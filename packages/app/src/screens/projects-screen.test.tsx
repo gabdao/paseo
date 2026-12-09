@@ -314,7 +314,7 @@ describe("ProjectsScreen", () => {
 
     render();
 
-    expect(container?.textContent).toContain("No projects yet");
+    expect(container?.textContent).toContain("No repositories yet");
     expect(container?.textContent).not.toContain("Non-GitHub remote projects aren't supported yet");
   });
 

@@ -100,7 +100,7 @@ export async function expectProjectWorkspaceCountForHost(
 }
 
 export async function renameProject(page: Page, name: string): Promise<void> {
-  await page.getByRole("button", { name: "Edit project", exact: true }).click();
+  await page.getByRole("button", { name: "Edit repository", exact: true }).click();
   await page.getByRole("textbox", { name: "Project name", exact: true }).fill(name);
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(page.getByText("Project updated", { exact: true })).toBeVisible({

@@ -81,7 +81,7 @@ export function LocationField({
         ref={anchorRef}
         variant="field"
         label="Location"
-        accessibilityLabel="Project location"
+        accessibilityLabel="Repository location"
         icon={locationIcon}
         value={shortenPath(destination)}
         onPress={handleOpen}

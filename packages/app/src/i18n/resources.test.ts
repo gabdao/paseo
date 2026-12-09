@@ -356,7 +356,7 @@ describe("translation resources", () => {
     expect(en.shell.commandCenter.recentWorkspaces).toBe("Recent workspaces");
     expect(en.shell.commandCenter.tabs.all).toBe("All");
     expect(en.shell.commandCenter.newAgent).toBe("New agent");
-    expect(en.shell.commandCenter.addProject).toBe("Add project");
+    expect(en.shell.commandCenter.addProject).toBe("Add repository");
     expect(en.shell.commandCenter.home).toBe("Home");
     expect(en.shell.commandCenter.modelGroupLabel).toBe("Model");
     expect(en.shell.commandCenter.modelSearchKeywords).toBe(
@@ -473,13 +473,13 @@ describe("translation resources", () => {
 
   it("includes sidebar and workspace creation keys for the Batch 4C migration", () => {
     expect(en.sidebar.workspace.actions.copyPath).toBe("Copy path");
-    expect(en.sidebar.project.confirmations.removeTitle).toBe("Remove project?");
+    expect(en.sidebar.project.confirmations.removeTitle).toBe("Remove repository?");
     expect(en.sidebar.project.toasts.updateHostToRemove).toBe(
-      "Update the host to remove projects.",
+      "Update the host to remove repositories.",
     );
     expect(en.newWorkspace.title).toBe("New workspace");
     expect(en.newWorkspace.refPicker.searchBranches).toBe("Search branches");
-    expect(en.openProject.tiles.addProject.title).toBe("Add a project");
+    expect(en.openProject.tiles.addProject.title).toBe("Add a repository");
   });
 
   it("includes provider selector and pairing keys for the Batch 4D migration", () => {
@@ -585,7 +585,7 @@ describe("translation resources", () => {
     expect(en.sidebar.host.noHost).toBe("No host");
     expect(en.sidebar.host.switchTitle).toBe("Switch host");
     expect(en.sidebar.host.searchPlaceholder).toBe("Search hosts...");
-    expect(en.sidebar.actions.addProject).toBe("Add project");
+    expect(en.sidebar.actions.addProject).toBe("Add repository");
     expect(en.sidebar.actions.hosts).toBe("Hosts");
     expect(en.sidebar.actions.settings).toBe("Settings");
     expect(en.sidebar.actions.closeSidebar).toBe("Close sidebar");
@@ -602,16 +602,16 @@ describe("translation resources", () => {
       manual: "Manual: {{count}}",
       pending: "Pending: {{count}}",
     });
-    expect(en.sidebar.project.empty.title).toBe("No projects yet");
-    expect(en.sidebar.project.empty.description).toBe("Add a project to get started");
+    expect(en.sidebar.project.empty.title).toBe("No repositories yet");
+    expect(en.sidebar.project.empty.description).toBe("Add a repository to get started");
     expect(en.settings.projectList.hostLoadFailed).toBe(
-      "Couldn't load projects from host {{hostName}}: {{message}}",
+      "Couldn't load repositories from host {{hostName}}: {{message}}",
     );
   });
 
   it("includes picker, file pane, and tool detail keys for the Batch 4L migration", () => {
     expect(en.projectPicker.placeholder).toBe("Type to search...");
-    expect(en.projectPicker.opening).toBe("Opening project...");
+    expect(en.projectPicker.opening).toBe("Opening repository...");
     expect(en.projectPicker.searching).toBe("Searching...");
     expect(en.projectPicker.empty).toBe("Start typing a path");
     expect(en.branchSwitcher.currentBranch).toBe(
@@ -670,7 +670,7 @@ describe("translation resources", () => {
     expect(en.branchSwitcher.failedToStash).toBe("Failed to stash changes");
     expect(en.branchSwitcher.failedToSwitch).toBe("Failed to switch branch");
     expect(en.workspaceSetup.errors.failedCreateWorktree).toBe("Failed to create worktree");
-    expect(en.workspaceSetup.errors.failedOpenProject).toBe("Failed to open project");
+    expect(en.workspaceSetup.errors.failedOpenProject).toBe("Failed to open repository");
     expect(en.workspaceSetup.errors.selectModel).toBe("Select a model");
     expect(en.workspaceSetup.errors.hostDisconnected).toBe("Host is not connected");
     expect(en.workspaceSetup.errors.pendingRequired).toBe("No workspace setup is pending");
@@ -705,7 +705,7 @@ describe("translation resources", () => {
     expect(en.sidebar.worktreeSetup.description).toBe(
       "Add setup commands so new worktrees can install dependencies and prepare themselves automatically.",
     );
-    expect(en.sidebar.worktreeSetup.openProjectSettings).toBe("Open project settings");
+    expect(en.sidebar.worktreeSetup.openProjectSettings).toBe("Open repository settings");
   });
 
   it("includes remaining small utility chrome keys for the Batch 4O migration", () => {

@@ -35,7 +35,7 @@ test.describe("Sidebar project filter", () => {
         /^Sort/,
         /^Title/,
         "Show",
-        "Project",
+        "Repository",
         "Show background",
       ]);
       await closeSidebarDisplayPreferences(page);

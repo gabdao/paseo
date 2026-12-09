@@ -118,9 +118,9 @@ export const fr: TranslationResources = {
       open: "Ouvrir {{name}}",
       openInSidePane: "Ouvrir {{name}} dans le panneau latéral",
       openInFocusedPane: "Ouvrir {{name}} dans le panneau actif",
-      addProject: "Ajouter un projet",
+      addProject: "Ajouter un dépôt",
       home: "Accueil",
-      groupByProject: "Grouper par projet",
+      groupByProject: "Grouper par dépôt",
       groupByStatus: "Grouper par statut",
       copyBrowserHostName: "Copier le nom de l’hôte du navigateur",
       profileGroupLabel: "Profil",
@@ -1356,7 +1356,7 @@ export const fr: TranslationResources = {
       readFailed: "Impossible de charger votre préférence de vue de la barre latérale.",
       agentUnavailable: "Cet agent n’est plus disponible",
       terminalUnavailable: "Ce terminal n’est plus disponible",
-      projectUnavailable: "Ce projet n’est plus disponible",
+      projectUnavailable: "Ce dépôt n’est plus disponible",
     },
     statusGroupAccessibility: "Groupe {{label}}",
     statusBucket: {
@@ -1380,7 +1380,7 @@ export const fr: TranslationResources = {
       },
       grouping: {
         label: "Regroupement",
-        project: "Projet",
+        project: "Dépôt",
         status: "Statut",
         labels: "Libellés",
       },
@@ -1392,7 +1392,7 @@ export const fr: TranslationResources = {
       show: {
         label: "Afficher",
         branch: "Branche",
-        project: "Projet",
+        project: "Dépôt",
         host: "Hôte",
         changeRequest: "Pull request",
         checks: "Vérifications",
@@ -1412,8 +1412,8 @@ export const fr: TranslationResources = {
         all: "Tous les hôtes",
       },
       projectFilter: {
-        label: "Projet",
-        all: "Tous les projets",
+        label: "Dépôt",
+        all: "Tous les dépôts",
       },
     },
     filterEmpty: {
@@ -1448,7 +1448,7 @@ export const fr: TranslationResources = {
       searchPlaceholder: "Rechercher des hôtes…",
     },
     actions: {
-      addProject: "Ajouter un projet",
+      addProject: "Ajouter un dépôt",
       newWorkspace: "Nouvel espace de travail",
       hosts: "Hôtes",
       settings: "Paramètres",
@@ -1478,21 +1478,21 @@ export const fr: TranslationResources = {
       title: "Configurer les scripts de worktree",
       description:
         "Ajoutez des commandes de configuration pour que les nouveaux worktrees installent leurs dépendances et se préparent automatiquement.",
-      openProjectSettings: "Ouvrir les paramètres du projet",
+      openProjectSettings: "Ouvrir les paramètres du dépôt",
     },
     project: {
       actions: {
-        menu: "Actions du projet",
-        openSettings: "Ouvrir les paramètres du projet",
+        menu: "Actions du dépôt",
+        openSettings: "Ouvrir les paramètres du dépôt",
         openNewWindow: "Ouvrir dans une nouvelle fenêtre",
         openNewWindowFailed: "Impossible d’ouvrir une nouvelle fenêtre",
         openFolder: "Ouvrir dans le gestionnaire de fichiers",
         openFolderFailed: "Impossible d’ouvrir le dossier",
-        remove: "Retirer le projet",
+        remove: "Retirer le dépôt",
         removing: "Retrait…",
       },
       confirmations: {
-        removeTitle: "Retirer le projet ?",
+        removeTitle: "Retirer le dépôt ?",
         removeMessage:
           "Retirer « {{projectName}} » de la barre latérale ?\n\nLes fichiers sur le disque ne seront pas modifiés.",
         removeConfirm: "Retirer",
@@ -1501,11 +1501,11 @@ export const fr: TranslationResources = {
       toasts: {
         hostDisconnected: "L’hôte n’est pas connecté",
         removeFailed: "Impossible de retirer certains espaces de travail",
-        updateHostToRemove: "Mettez à jour l’hôte pour retirer des projets.",
+        updateHostToRemove: "Mettez à jour l’hôte pour retirer des dépôts.",
       },
       empty: {
-        title: "Aucun projet pour l’instant",
-        description: "Ajoutez un projet pour commencer",
+        title: "Aucun dépôt pour l’instant",
+        description: "Ajoutez un dépôt pour commencer",
       },
     },
     workspace: {
@@ -1577,13 +1577,13 @@ export const fr: TranslationResources = {
     title: "Nouvel espace de travail",
     create: "Créer",
     isolation: {
-      local: "Répertoire du projet",
+      local: "Répertoire du dépôt",
       worktree: "Nouveau worktree",
       existing: "Worktree existant",
       label: "Isolation",
     },
     fields: {
-      project: "Projet",
+      project: "Dépôt",
       branch: "Branche",
       baseNotApplicable: "Non applicable",
       host: "Hôte",
@@ -1595,12 +1595,12 @@ export const fr: TranslationResources = {
       composerStateRequired: "L’état de la zone de saisie est requis",
       selectModel: "Sélectionnez un modèle",
       branchInProjectDirectory:
-        "{{branch}} est extraite dans le répertoire du projet. Choisissez Répertoire du projet pour y travailler, ou créez une branche à partir d’elle.",
+        "{{branch}} est extraite dans le répertoire du dépôt. Choisissez Répertoire du dépôt pour y travailler, ou créez une branche à partir d’elle.",
       branchInWorktree:
         "{{branch}} est extraite dans {{path}}. Choisissez ce worktree dans Worktree existant, ou créez une branche à partir d’elle.",
     },
     tooltips: {
-      project: "Choisir le projet",
+      project: "Choisir le dépôt",
       host: "Choisir l’hôte",
       isolation: "Choisir le niveau d’isolation",
       startingRef: "Choisir le point de départ",
@@ -1629,7 +1629,7 @@ export const fr: TranslationResources = {
       branch: "Branche",
       pullRequest: "Pull request",
       pullRequest_mr: "Merge request",
-      inProjectDirectory: "Dans le répertoire du projet",
+      inProjectDirectory: "Dans le répertoire du dépôt",
       inWorktree: "Dans un worktree",
       title: "Partir de",
     },
@@ -1857,7 +1857,7 @@ export const fr: TranslationResources = {
   openProject: {
     tiles: {
       addProject: {
-        title: "Ajouter un projet",
+        title: "Ajouter un dépôt",
         description: "Ouvrez un dossier sur votre machine",
       },
       importSession: {
@@ -1877,12 +1877,12 @@ export const fr: TranslationResources = {
   projectPicker: {
     placeholder: "Tapez pour rechercher…",
     browse: "Parcourir…",
-    opening: "Ouverture du projet…",
+    opening: "Ouverture du dépôt…",
     searching: "Recherche…",
     empty: "Commencez à taper un chemin",
     errors: {
       directory_not_found: "Répertoire introuvable.",
-      open_failed: "Impossible d’ouvrir le projet.",
+      open_failed: "Impossible d’ouvrir le dépôt.",
     },
     openPath: "Ouvrir le chemin",
   },
@@ -1917,7 +1917,7 @@ export const fr: TranslationResources = {
     providerCommandsFailed: "Impossible de charger les commandes {{provider}}",
     filesFailed: "Impossible de rechercher les fichiers",
     skillTag: "Skill",
-    chooseProjectForCommands: "Choisissez un projet pour afficher les commandes",
+    chooseProjectForCommands: "Choisissez un dépôt pour afficher les commandes",
     chooseModelForCommands: "Sélectionnez un modèle pour afficher les commandes",
   },
   loadOlderHistory: {
@@ -1935,7 +1935,7 @@ export const fr: TranslationResources = {
     title: "Créer un espace de travail",
     errors: {
       failedCreateWorktree: "Impossible de créer le worktree",
-      failedOpenProject: "Impossible d’ouvrir le projet",
+      failedOpenProject: "Impossible d’ouvrir le dépôt",
       selectModel: "Sélectionnez un modèle",
       hostDisconnected: "L’hôte n’est pas connecté",
       pendingRequired: "Aucune configuration d’espace de travail en attente",
@@ -1962,17 +1962,17 @@ export const fr: TranslationResources = {
           description: "Paseo utilise les CLI d'agents déjà installées sur cet ordinateur",
         },
         projects: {
-          label: "Projets",
-          title: "Ajoutez vos projets",
+          label: "Dépôts",
+          title: "Ajoutez vos dépôts",
           description: "Où voulez-vous que vos agents travaillent",
-          addProject: "Ajouter un projet",
+          addProject: "Ajouter un dépôt",
           added: "Ajouté",
           suggestions: {
             loading: "Recherche des dossiers dans lesquels vous avez travaillé",
-            empty: "Aucun projet récent trouvé",
+            empty: "Aucun dépôt récent trouvé",
             lastUsed: "Dernière utilisation {{time}}",
-            addSelected_one: "Ajouter {{count}} projet",
-            addSelected_other: "Ajouter {{count}} projets",
+            addSelected_one: "Ajouter {{count}} dépôt",
+            addSelected_other: "Ajouter {{count}} dépôts",
             adding: "Ajout…",
             addFailed: "Impossible d'ajouter ce dossier",
           },
@@ -2779,9 +2779,9 @@ export const fr: TranslationResources = {
     addHost: "Ajouter un hôte",
     manageHosts: "Gérer les hôtes",
     enableBuiltInDaemon: "Activer le daemon intégré",
-    projects: "Projets",
+    projects: "Dépôts",
     projectList: {
-      hostLoadFailed: "Impossible de charger les projets depuis l’hôte {{hostName}} : {{message}}",
+      hostLoadFailed: "Impossible de charger les dépôts depuis l’hôte {{hostName}} : {{message}}",
       editProject: "Modifier {{projectName}}",
     },
     groupInfo: "À propos de {{title}}",
@@ -2887,7 +2887,7 @@ export const fr: TranslationResources = {
       sendFailedTitle: "Impossible d’envoyer la notification de test",
     },
     hostSections: {
-      projects: "Projets",
+      projects: "Dépôts",
       connections: "Connexions",
       agents: "Agents",
       tools: "Outils et instructions",
@@ -3228,7 +3228,7 @@ export const fr: TranslationResources = {
         footer: {
           title: "Pied de page",
           description:
-            "Choisissez les lignes affichées en bas de la barre latérale et leur ordre. « Ajouter un projet » et la rangée d’icônes restent toujours visibles",
+            "Choisissez les lignes affichées en bas de la barre latérale et leur ordre. « Ajouter un dépôt » et la rangée d’icônes restent toujours visibles",
         },
         moveUp: "Monter",
         moveDown: "Descendre",
@@ -3294,13 +3294,13 @@ export const fr: TranslationResources = {
       },
       sections: {
         general: "Général",
-        workspaces: "Projets et espaces de travail",
+        workspaces: "Dépôts et espaces de travail",
         tabsPanes: "Onglets et panneaux",
         layout: "Disposition",
         agentInput: "Zone de saisie",
       },
       help: {
-        openProject: "Ouvrir un projet",
+        openProject: "Ouvrir un dépôt",
         newWorkspace: "Nouvel espace de travail",
         newWorktree: "Nouveau worktree",
         archiveWorkspace: "Archiver l’espace de travail",
@@ -3345,7 +3345,7 @@ export const fr: TranslationResources = {
         sendMessage: "Envoyer le message",
         queueMessage: "Mettre le message en file d’attente",
         muteUnmuteVoiceMode: "Couper/réactiver le micro en mode vocal",
-        switchProject: "Changer de projet",
+        switchProject: "Changer de dépôt",
       },
       helpNotes: {
         showKeyboardShortcuts:
@@ -3847,24 +3847,24 @@ export const fr: TranslationResources = {
       },
     },
     project: {
-      noEditableTarget: "Ce projet n’est pas modifiable sur cet hôte.",
-      backToProjects: "Retour aux projets",
+      noEditableTarget: "Ce dépôt n’est pas modifiable sur cet hôte.",
+      backToProjects: "Retour aux dépôts",
       edit: {
-        title: "Modifier le projet",
+        title: "Modifier le dépôt",
         name: "Nom",
-        nameLabel: "Nom du projet",
+        nameLabel: "Nom du dépôt",
         icon: "Icône",
         chooseImage: "Choisir une image",
         useAutomatic: "Icône automatique",
         imageUrl: "URL d’une image ou d’un site",
         save: "Enregistrer les modifications",
-        savedToast: "Projet mis à jour",
+        savedToast: "Dépôt mis à jour",
       },
       readFailures: {
         invalidTitle: "Impossible d’analyser paseo.json",
         invalidDescription: "Corrigez le fichier sur le disque, puis rechargez.",
-        missingTitle: "Ce projet n’existe pas sur cet hôte",
-        missingSingleHost: "L’hôte sélectionné n’a aucune trace de ce projet.",
+        missingTitle: "Ce dépôt n’existe pas sur cet hôte",
+        missingSingleHost: "L’hôte sélectionné n’a aucune trace de ce dépôt.",
         transportTitle: "Impossible de charger paseo.json",
         transportFallback: "L’hôte n’a pas répondu.",
         failedTitle: "Impossible de charger paseo.json",
@@ -3872,7 +3872,7 @@ export const fr: TranslationResources = {
       },
       worktree: {
         title: "Hooks de cycle de vie des worktrees",
-        info: "Commandes exécutées à la création ou à la suppression d’un worktree de ce projet",
+        info: "Commandes exécutées à la création ou à la suppression d’un worktree de ce dépôt",
         docs: "Documentation",
         docsTooltip:
           "Consultez la documentation pour plus de détails et la liste des variables d’environnement disponibles pour ces commandes",
@@ -3886,7 +3886,7 @@ export const fr: TranslationResources = {
       },
       scripts: {
         title: "Scripts",
-        info: "Services de longue durée et commandes ponctuelles que vous pouvez lancer depuis n’importe quel agent de ce projet",
+        info: "Services de longue durée et commandes ponctuelles que vous pouvez lancer depuis n’importe quel agent de ce dépôt",
         empty: "Aucun script pour le moment.",
         untitled: "Script sans titre",
         port: "port {{port}}",
@@ -3912,7 +3912,7 @@ export const fr: TranslationResources = {
       },
       metadata: {
         title: "Génération des métadonnées",
-        info: "Instructions propres au projet, injectées dans les prompts IA que Paseo utilise pour générer les métadonnées : servez-vous-en pour imposer les conventions de votre équipe (nommage des branches, style de commit, format des PR).",
+        info: "Instructions propres au dépôt, injectées dans les prompts IA que Paseo utilise pour générer les métadonnées : servez-vous-en pour imposer les conventions de votre équipe (nommage des branches, style de commit, format des PR).",
         branchName: "Noms de branches",
         branchNamePlaceholder:
           "Préfixez les branches par feat/ ou fix/, et par mb/ pour les branches personnelles",
@@ -3933,7 +3933,7 @@ export const fr: TranslationResources = {
         reload: "Recharger",
         tryAgain: "Réessayer",
         save: "Enregistrer",
-        saved: "Projet enregistré",
+        saved: "Dépôt enregistré",
         saving: "Enregistrement…",
         cancel: "Annuler",
       },
