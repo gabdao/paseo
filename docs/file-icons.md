@@ -15,6 +15,12 @@ Two files:
 
 Render with `<MaterialFileIcon fileName size />` rather than reaching for `SvgXml` yourself.
 
+Folders work the same way: `packages/app/src/components/material-folder-icons.ts` copies the
+theme's folder icons for common folder names (closed and open), `getFolderIconSvg(name, expanded)`
+tones them, and `<MaterialFolderIcon folderName expanded size />` renders one. The explorer shows a
+folder's icon where a chevron used to be. To add a folder name, re-run the copy for it from the
+theme's `folderNames` and `folderNamesExpanded`.
+
 ## Why the colours are toned down
 
 material-icon-theme picks its palette for VS Code's file tree, where the icon is the only colour on

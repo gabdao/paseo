@@ -1,4 +1,5 @@
 import { getRawFileIconSvg } from "@/components/material-file-icons";
+import { getRawFolderIconSvg } from "@/components/material-folder-icons";
 import { desaturateHexColor } from "@/utils/color";
 
 /**
@@ -13,7 +14,7 @@ import { desaturateHexColor } from "@/utils/color";
  * One knob. If icons read as too grey or too loud, move this and nothing else; per-icon
  * overrides would put us back to hand-picking 53 colours.
  */
-const ICON_CHROMA = 0.65;
+const ICON_CHROMA = 0.9;
 
 /** Anything hex-shaped. `desaturateHexColor` returns lengths it does not own untouched. */
 const HEX_COLOR_PATTERN = /#[0-9a-fA-F]+/g;
@@ -29,7 +30,15 @@ function toneSvg(svg: string): string {
  * table costs at most one pass per icon for the life of the process.
  */
 export function getFileIconSvg(fileName: string): string {
-  const raw = getRawFileIconSvg(fileName);
+  return toneCached(getRawFileIconSvg(fileName));
+}
+
+/** The SVG for a folder by its name, open or closed, toned like the file icons. */
+export function getFolderIconSvg(folderName: string, expanded: boolean): string {
+  return toneCached(getRawFolderIconSvg(folderName, expanded));
+}
+
+function toneCached(raw: string): string {
   const cached = toned.get(raw);
   if (cached !== undefined) return cached;
 

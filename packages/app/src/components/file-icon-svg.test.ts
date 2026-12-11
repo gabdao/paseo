@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { getFileIconSvg } from "./file-icon-svg";
+import { getFileIconSvg, getFolderIconSvg } from "./file-icon-svg";
 import { getRawFileIconSvg } from "./material-file-icons";
+import { getRawFolderIconSvg } from "./material-folder-icons";
 
 function hexColors(svg: string): string[] {
   return svg.match(/#[0-9a-fA-F]{6}/g) ?? [];
@@ -42,5 +43,18 @@ describe("getFileIconSvg", () => {
 
   it("falls back to the default icon for unknown extensions", () => {
     expect(getFileIconSvg("thing.qqq")).toBe(getFileIconSvg("thing"));
+  });
+});
+
+describe("getFolderIconSvg", () => {
+  it("draws a known folder with its own icon, open and closed, whatever its case", () => {
+    expect(getRawFolderIconSvg("src", false)).not.toBe(getRawFolderIconSvg("other", false));
+    expect(getRawFolderIconSvg("SRC", true)).toBe(getRawFolderIconSvg("src", true));
+    expect(getRawFolderIconSvg("src", true)).not.toBe(getRawFolderIconSvg("src", false));
+  });
+
+  it("falls back to the generic folder, and tones it like the file icons", () => {
+    expect(getFolderIconSvg("whatever", false)).toBe(getFolderIconSvg("anything", false));
+    expect(getFolderIconSvg("whatever", false)).not.toBe(getRawFolderIconSvg("whatever", false));
   });
 });

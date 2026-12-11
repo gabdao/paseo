@@ -32,12 +32,10 @@ import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Eye from "lucide-react-native/icons/eye";
 import EyeOff from "lucide-react-native/icons/eye-off";
 import FilePlus from "lucide-react-native/icons/file-plus";
-import Folder from "lucide-react-native/icons/folder";
 import FolderPlus from "lucide-react-native/icons/folder-plus";
 import RotateCw from "lucide-react-native/icons/rotate-cw";
-import { MaterialFileIcon } from "@/components/material-file-icon";
+import { MaterialFileIcon, MaterialFolderIcon } from "@/components/material-file-icon";
 import {
-  TreeChevron,
   TreeIndentGuides,
   treeRowPaddingLeft,
   workspaceTreeRowStyles,
@@ -107,12 +105,20 @@ const SORT_OPTIONS: { value: SortOption }[] = [
 ];
 
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
-const ThemedFolder = withUnistyles(Folder);
 const foregroundMutedColorMapping = (theme: Theme) => ({
   color: theme.colors.foregroundMuted,
 });
 
-function DirectoryChevronIcon({ loading, expanded }: { loading: boolean; expanded: boolean }) {
+/** A folder's own icon, open while expanded, and a spinner while its entries load. */
+function DirectoryIcon({
+  name,
+  loading,
+  expanded,
+}: {
+  name: string;
+  loading: boolean;
+  expanded: boolean;
+}) {
   if (loading) {
     return (
       <ThemedLoadingSpinner
@@ -121,7 +127,9 @@ function DirectoryChevronIcon({ loading, expanded }: { loading: boolean; expande
       />
     );
   }
-  return <TreeChevron expanded={expanded} />;
+  return (
+    <MaterialFolderIcon folderName={name} expanded={expanded} size={WORKSPACE_TREE_ICON_SIZE} />
+  );
 }
 
 /** What a row needs to know about its entry; tree entries and filter matches both have it. */
@@ -175,11 +183,17 @@ function EntryIcon({
   if (entry.kind === "file") {
     return <MaterialFileIcon fileName={entry.name} size={WORKSPACE_TREE_ICON_SIZE} />;
   }
-  // A match does not expand in place, so it carries no disclosure chevron.
+  // A match does not expand in place, so it shows closed.
   if (isMatch) {
-    return <ThemedFolder size={WORKSPACE_TREE_ICON_SIZE} uniProps={foregroundMutedColorMapping} />;
+    return (
+      <MaterialFolderIcon
+        folderName={entry.name}
+        expanded={false}
+        size={WORKSPACE_TREE_ICON_SIZE}
+      />
+    );
   }
-  return <DirectoryChevronIcon loading={loading} expanded={isExpanded} />;
+  return <DirectoryIcon name={entry.name} loading={loading} expanded={isExpanded} />;
 }
 
 function sortTriggerStyle({
@@ -258,7 +272,11 @@ function EntryNameInputRow({
       <View style={styles.entryInfo} testID="file-explorer-draft-row">
         <View style={styles.entryIcon}>
           {kind === "directory" ? (
-            <TreeChevron expanded={false} />
+            <MaterialFolderIcon
+              folderName={name || "folder"}
+              expanded={false}
+              size={WORKSPACE_TREE_ICON_SIZE}
+            />
           ) : (
             <MaterialFileIcon fileName={name || "untitled"} size={WORKSPACE_TREE_ICON_SIZE} />
           )}
