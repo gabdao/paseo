@@ -150,7 +150,8 @@ interface EntryPayloadParams {
   root: string;
   targetPath: string;
   name: string;
-  kind: ExplorerEntryKind;
+  /** Null for a link: its target's kind is used. */
+  kind: ExplorerEntryKind | null;
 }
 
 export async function listDirectoryEntries({
@@ -169,7 +170,8 @@ export async function listDirectoryEntries({
   const entriesWithNulls = await Promise.all(
     dirents.map(async (dirent) => {
       const targetPath = path.join(directoryPath.requestedPath, dirent.name);
-      const kind: ExplorerEntryKind = dirent.isDirectory() ? "directory" : "file";
+      // A link's kind is its target's, read once the link is resolved.
+      const kind: ExplorerEntryKind | null = dirent.isSymbolicLink() ? null : direntKind(dirent);
       try {
         return await buildEntryPayload({
           root,
@@ -832,12 +834,45 @@ async function resolveScopedPath({
   const canonicalRoot = await fs.realpath(workspacePath);
   try {
     const canonicalPath = await fs.realpath(requestedPath);
-    assertWithinWorkspace(canonicalRoot, canonicalPath);
+    if (!isWithin(canonicalRoot, canonicalPath)) {
+      // A link at the workspace's top level opens its target to the workspace: a project's
+      // folder links its repositories this way.
+      const linked = await linkedRoots(workspacePath);
+      if (!linked.some((linkedRoot) => isWithin(linkedRoot, canonicalPath))) {
+        assertWithinWorkspace(canonicalRoot, canonicalPath);
+      }
+    }
     return { requestedPath, resolvedPath: canonicalPath };
   } catch (error) {
     if (isMissingEntryError(error)) return { requestedPath, resolvedPath: requestedPath };
     throw error;
   }
+}
+
+function isWithin(root: string, candidate: string): boolean {
+  const relative = path.relative(root, candidate);
+  return !(relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative));
+}
+
+/**
+ * The folders the links at the top of a workspace lead to, resolved. A link to a file opens
+ * nothing, and links that lead nowhere are left out.
+ */
+async function linkedRoots(workspacePath: string): Promise<string[]> {
+  const dirents = await fs.readdir(workspacePath, { withFileTypes: true }).catch(() => []);
+  const targets = await Promise.all(
+    dirents
+      .filter((dirent) => dirent.isSymbolicLink())
+      .map(async (dirent) => {
+        try {
+          const target = await fs.realpath(path.join(workspacePath, dirent.name));
+          return (await fs.stat(target)).isDirectory() ? target : null;
+        } catch {
+          return null;
+        }
+      }),
+  );
+  return targets.filter((target): target is string => target !== null);
 }
 
 function assertWithinWorkspace(root: string, candidate: string): void {
@@ -849,6 +884,10 @@ function assertWithinWorkspace(root: string, candidate: string): void {
 
 async function openFileForRead(filePath: string): Promise<FileHandle> {
   return fs.open(filePath, READ_FILE_OPEN_FLAGS);
+}
+
+function direntKind(dirent: { isDirectory(): boolean }): ExplorerEntryKind {
+  return dirent.isDirectory() ? "directory" : "file";
 }
 
 async function buildEntryPayload({
@@ -865,7 +904,7 @@ async function buildEntryPayload({
   return {
     name,
     path: normalizeRelativePath({ root, targetPath }),
-    kind,
+    kind: kind ?? direntKind(stats),
     size: stats.size,
     modifiedAt: stats.mtime.toISOString(),
   };

@@ -4299,6 +4299,20 @@ export class DaemonClientCore {
     return { path: payload.path, projectId: payload.projectId };
   }
 
+  /** The git checkouts directly inside a folder that isn't one, as a project's folder holds. */
+  async listFolderRepositories(
+    cwd: string,
+    requestId?: string,
+  ): Promise<{ name: string; path: string }[]> {
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"folder.repositories.response">({
+        requestId,
+        message: { type: "folder.repositories.request", cwd },
+      });
+    if (payload.error) throw new Error(payload.error);
+    return payload.repositories;
+  }
+
   async setProjectIcon(
     projectId: string,
     source: ProjectIconSource,

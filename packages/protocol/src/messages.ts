@@ -1307,6 +1307,14 @@ export const ProjectGroupHomeRequestSchema = z.object({
   requestId: z.string(),
 });
 
+// The git checkouts directly inside a folder that isn't one itself, as a project's or a ticket's
+// folder holds its repositories. Empty for a checkout or a folder holding none.
+export const FolderRepositoriesRequestSchema = z.object({
+  type: z.literal("folder.repositories.request"),
+  cwd: z.string(),
+  requestId: z.string(),
+});
+
 // Puts a project in a group, or takes it out of its group with null.
 export const ProjectGroupSetRequestSchema = z.object({
   type: z.literal("project.group.set.request"),
@@ -2761,6 +2769,17 @@ export const ProjectGroupHomeResponseSchema = z.object({
   }),
 });
 
+export const FolderRepositoriesResponseSchema = z.object({
+  type: z.literal("folder.repositories.response"),
+  payload: z.object({
+    requestId: z.string(),
+    cwd: z.string(),
+    // Each checkout's folder name inside cwd, and its path there.
+    repositories: z.array(z.object({ name: z.string(), path: z.string() })),
+    error: z.string().nullable(),
+  }),
+});
+
 export const ProjectGroupSetResponseSchema = z.object({
   type: z.literal("project.group.set.response"),
   payload: z.object({
@@ -4117,6 +4136,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProjectTicketDeleteRequestSchema,
   ProjectTicketStartRequestSchema,
   ProjectGroupHomeRequestSchema,
+  FolderRepositoriesRequestSchema,
   ProjectIconSetRequestSchema,
   ProjectRemoveRequestSchema,
   WorkspaceTitleSetRequestSchema,
@@ -8678,6 +8698,7 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   ProjectTicketDeleteResponseSchema,
   ProjectTicketStartResponseSchema,
   ProjectGroupHomeResponseSchema,
+  FolderRepositoriesResponseSchema,
   ProjectIconSetResponseSchema,
   ProjectRemoveResponseSchema,
   WorkspaceTitleSetResponseSchema,

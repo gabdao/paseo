@@ -1,4 +1,4 @@
-import { lstat, mkdir, symlink, writeFile } from "node:fs/promises";
+import { access, lstat, mkdir, readdir, stat, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { runGitCommand } from "../utils/run-git-command.js";
 
@@ -162,3 +162,34 @@ export function projectFolderName(name: string): string {
 }
 
 const FORBIDDEN_IN_NAMES = new Set(["/", "\\", ":", "*", "?", '"', "<", ">", "|"]);
+
+/**
+ * The git checkouts directly inside `folder` (worktrees and linked repositories alike), by name.
+ * Empty when `folder` is a checkout itself: its own changes are the ones to show.
+ */
+export async function folderRepositories(
+  folder: string,
+): Promise<{ name: string; path: string }[]> {
+  if (await exists(path.join(folder, ".git"))) return [];
+  const entries = await readdir(folder, { withFileTypes: true });
+  const found = await Promise.all(
+    entries
+      .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
+      .map(async (entry) => {
+        const target = path.join(folder, entry.name);
+        const isFolder = await stat(target).then(
+          (stats) => stats.isDirectory(),
+          () => false,
+        );
+        if (!isFolder) return null;
+        const isCheckout = await access(path.join(target, ".git")).then(
+          () => true,
+          () => false,
+        );
+        return isCheckout ? { name: entry.name, path: target } : null;
+      }),
+  );
+  return found
+    .filter((repository): repository is { name: string; path: string } => repository !== null)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

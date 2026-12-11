@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
+  folderRepositories,
   prepareProjectFolder,
   prepareTaskFolder,
   projectFolderName,
@@ -76,6 +77,13 @@ describe("project tasks", () => {
     });
     expect(again.path).toBe(task.path);
     expect(lstatSync(path.join(task.path, "web")).isSymbolicLink()).toBe(true);
+
+    // The task's folder lists both repositories, worktree and link; a checkout lists none.
+    expect(await folderRepositories(task.path)).toEqual([
+      { name: "api", path: path.join(task.path, "api") },
+      { name: "web", path: path.join(task.path, "web") },
+    ]);
+    expect(await folderRepositories(api)).toEqual([]);
   });
 
   it("briefs the conversation with the ticket and where its work goes", () => {

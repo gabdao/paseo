@@ -216,7 +216,7 @@ import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./projec
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import { checkoutFromPersistedWorkspacePlacement } from "./workspace-registry-model.js";
 import { projectGroupStoreFor } from "./project-groups.js";
-import { prepareTaskFolder, taskBrief, taskSlug } from "./project-tasks.js";
+import { folderRepositories, prepareTaskFolder, taskBrief, taskSlug } from "./project-tasks.js";
 import { ensureProjectHome, ticketFolder } from "./project-home.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
 import {
@@ -3103,6 +3103,8 @@ export class Session {
         return this.handleProjectTicketStartRequest(msg);
       case "project.group.home.request":
         return this.handleProjectGroupHomeRequest(msg);
+      case "folder.repositories.request":
+        return this.handleFolderRepositoriesRequest(msg);
       default:
         return undefined;
     }
@@ -4799,6 +4801,30 @@ export class Session {
         "session: project.ticket.start.request error",
       );
       reject(getErrorMessageOr(error, "Failed to start the ticket"));
+    }
+  }
+
+  /** Lists the git checkouts directly inside a folder that isn't one (project-tasks.ts). */
+  private async handleFolderRepositoriesRequest(
+    request: Extract<SessionInboundMessage, { type: "folder.repositories.request" }>,
+  ): Promise<void> {
+    const { cwd, requestId } = request;
+    try {
+      const repositories = await folderRepositories(expandTilde(cwd));
+      this.emit({
+        type: "folder.repositories.response",
+        payload: { requestId, cwd, repositories, error: null },
+      });
+    } catch (error) {
+      this.emit({
+        type: "folder.repositories.response",
+        payload: {
+          requestId,
+          cwd,
+          repositories: [],
+          error: getErrorMessageOr(error, "Failed to list the folder's repositories"),
+        },
+      });
     }
   }
 

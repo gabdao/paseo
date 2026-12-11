@@ -24,6 +24,8 @@ import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { defaultChangesState, changesStateSchema } from "@/panels/changes/state";
 import { usePanelState } from "@/panels/use-panel-state";
 import { RenderProfile } from "@/utils/render-profiler";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useChosenRepository, useFolderRepositories } from "@/panels/changes/repository-choice";
 
 const ThemedFileDiff = withUnistyles(FileDiff);
 const ThemedGitCommitHorizontal = withUnistyles(GitCommitHorizontal);
@@ -94,10 +96,28 @@ function ChangesPanel() {
   );
   const isTree = target.kind === "changes_tree";
   const isCompact = useIsCompactFormFactor();
+  // A project's or a ticket's folder holds several repositories: show one at a time.
+  const repositories = useFolderRepositories(serverId, cwd);
+  const [chosenName, chooseRepository] = useChosenRepository(`${serverId}:${workspaceId}`);
+  const repository =
+    repositories.find((candidate) => candidate.name === chosenName) ?? repositories[0] ?? null;
+  const prefix = repository ? `${repository.name}/` : "";
+  const addRepositoryFile = useCallback(
+    (path: string) => addFile(`${prefix}${path}`),
+    [addFile, prefix],
+  );
+  const repositoryOptions = useMemo(
+    () => repositories.map((candidate) => ({ value: candidate.name, label: candidate.name })),
+    [repositories],
+  );
 
   const handleOpenFile = useCallback(
-    (path: string) => openPreferredTarget({ kind: "file", path }, isTree ? "diffs" : "diffFiles"),
-    [isTree, openPreferredTarget],
+    (path: string) =>
+      openPreferredTarget(
+        { kind: "file", path: `${prefix}${path}` },
+        isTree ? "diffs" : "diffFiles",
+      ),
+    [isTree, openPreferredTarget, prefix],
   );
 
   const handleSelectDiffFile = useCallback(
@@ -129,11 +149,23 @@ function ChangesPanel() {
 
   return (
     <View style={styles.container} testID={testID}>
+      {repository ? (
+        <View style={styles.repositoryBar}>
+          <SegmentedControl
+            options={repositoryOptions}
+            value={repository.name}
+            onValueChange={chooseRepository}
+            size="sm"
+            testID="changes-repository"
+          />
+        </View>
+      ) : null}
       <RenderProfile id={profileId}>
         <ChangesSurface
+          key={repository?.path ?? cwd}
           serverId={serverId}
           workspaceId={workspaceId}
-          cwd={cwd}
+          cwd={repository?.path ?? cwd}
           enabled={isActive}
           presentation={presentation}
           focusPath={target.kind === "working_diff" ? target.focusPath : undefined}
@@ -141,7 +173,7 @@ function ChangesPanel() {
           onSelectDiffFile={isTree ? handleSelectDiffFile : undefined}
           onOpenFile={handleOpenFile}
           onOpenToSide={isTree && openTargetToSide ? handleOpenDiffToSide : undefined}
-          onAddToChat={canAddToChat ? addFile : undefined}
+          onAddToChat={canAddToChat ? addRepositoryFile : undefined}
           state={changesState}
           onStateChange={setChangesState}
         />
@@ -260,6 +292,10 @@ export const commitDiffPanelRegistration = definePanel("commit_diff", {
 });
 
 const styles = StyleSheet.create((theme) => ({
+  repositoryBar: {
+    paddingHorizontal: theme.spacing[3],
+    paddingTop: theme.spacing[2],
+  },
   container: {
     flex: 1,
     minHeight: 0,

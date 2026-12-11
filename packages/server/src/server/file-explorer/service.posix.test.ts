@@ -77,6 +77,36 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
     }
   });
 
+  it("opens a folder linked at the workspace's top level, as a project's folder links its repositories", async () => {
+    const root = await createTempDir("paseo-file-explorer-");
+    const repository = await createTempDir("paseo-file-explorer-repo-");
+    const outsideRoot = await createTempDir("paseo-file-explorer-outside-");
+
+    try {
+      await mkdir(path.join(repository, "src"), { recursive: true });
+      await writeFile(path.join(repository, "src", "index.ts"), "export {};\n", "utf-8");
+      await writeFile(path.join(outsideRoot, "secret.txt"), "top secret\n", "utf-8");
+      await symlink(outsideRoot, path.join(repository, "escape"));
+      await symlink(repository, path.join(root, "api"));
+
+      const top = await listDirectoryEntries({ root });
+      expect(top.entries.find((entry) => entry.name === "api")?.kind).toBe("directory");
+      const inside = await listDirectoryEntries({ root, relativePath: "api/src" });
+      expect(inside.entries.map((entry) => entry.name)).toEqual(["index.ts"]);
+      await expect(
+        readExplorerFile({ root, relativePath: "api/src/index.ts" }),
+      ).resolves.toMatchObject({ content: "export {};\n" });
+      // Only top-level links open their target: one deeper down that leaves stays closed.
+      await expect(
+        readExplorerFile({ root, relativePath: "api/escape/secret.txt" }),
+      ).rejects.toThrow("Access outside of workspace is not allowed");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(repository, { recursive: true, force: true });
+      await rm(outsideRoot, { recursive: true, force: true });
+    }
+  });
+
   it("uses canonical paths for downloadable symlink targets inside the workspace", async () => {
     const root = await createTempDir("paseo-file-explorer-");
 
