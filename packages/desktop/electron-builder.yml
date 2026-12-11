@@ -35,9 +35,11 @@ extraResources:
     to: app-dist
   - from: assets/editor-targets
     to: editor-target-icons
+# This fork updates from its own releases, never from Paseo's: an official build would drop the
+# fork's features.
 publish:
   provider: github
-  owner: getpaseo
+  owner: gabdao
   repo: paseo
 mac:
   artifactName: "Paseo-${version}-${arch}.${ext}"
