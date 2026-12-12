@@ -1334,12 +1334,7 @@ export const ar: TranslationResources = {
       repositories: "المستودعات",
     },
     tickets: {
-      start: "بدء",
-      startTitle: "بدء التذكرة",
-      startRepositories: "المستودعات التي يغيّرها العمل",
-      startNoRepository: "لا يحتوي هذا المشروع على مستودعات بعد: أضف واحدًا في المستودعات.",
-      startHint:
-        "يحصل كل مستودع محدد على نسخة على فرع التذكرة؛ والبقية للقراءة. تبدأ المحادثة بالتذكرة على آخر نموذج مستخدم.",
+      send: "Send to the conversation",
       byStatus: "حسب الحالة",
       byLabel: "حسب التسمية",
       noLabel: "بلا تسمية",
@@ -1469,7 +1464,6 @@ export const ar: TranslationResources = {
       expand: "توسيع",
       collapse: "طي",
       newConversation: "محادثة جديدة",
-      newConversationIn: "محادثة جديدة في",
       chooseRepositories: "اختيار المستودعات…",
       addRepository: "إضافة مستودع…",
       open: "فتح المشروع",

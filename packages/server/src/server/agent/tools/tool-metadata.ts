@@ -90,7 +90,6 @@ export const BUILTIN_TOOL_METADATA = {
   list_tickets: { group: "orchestration", scope: "agent", permission: "workspace.read" },
   create_ticket: { group: "orchestration", scope: "agent", permission: "workspace.manage" },
   update_ticket: { group: "orchestration", scope: "agent", permission: "workspace.manage" },
-  start_ticket: { group: "orchestration", scope: "agent", permission: "workspace.manage" },
 
   // Schedules & agent-scoped heartbeats
   create_schedule: { group: "schedules", scope: "both", permission: "automation.manage" },

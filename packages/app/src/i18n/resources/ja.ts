@@ -1348,13 +1348,7 @@ export const ja: TranslationResources = {
       repositories: "リポジトリ",
     },
     tickets: {
-      start: "開始",
-      startTitle: "チケットを開始",
-      startRepositories: "作業で変更するリポジトリ",
-      startNoRepository:
-        "このプロジェクトにはまだリポジトリがありません。「リポジトリ」で追加してください。",
-      startHint:
-        "チェックしたリポジトリはチケットのブランチにコピーが作られ、その他は参照用です。会話はチケットから、最後に使ったモデルで始まります。",
+      send: "Send to the conversation",
       byStatus: "ステータス別",
       byLabel: "ラベル別",
       noLabel: "ラベルなし",
@@ -1485,7 +1479,6 @@ export const ja: TranslationResources = {
       expand: "展開",
       collapse: "折りたたむ",
       newConversation: "新しい会話",
-      newConversationIn: "新しい会話の場所",
       chooseRepositories: "リポジトリを選択…",
       addRepository: "リポジトリを追加…",
       open: "プロジェクトを開く",

@@ -4258,31 +4258,6 @@ export class DaemonClientCore {
     if (!payload.accepted) throw new Error(payload.error ?? "deleteProjectTicket rejected");
   }
 
-  /**
-   * Prepares the folder a ticket is worked in, with a worktree for each repository in
-   * `projectIds` and the project's other repositories linked, and puts the ticket in progress.
-   */
-  async startProjectTicket(
-    ticketId: string,
-    projectIds: string[],
-    requestId?: string,
-  ): Promise<{ path: string; projectId: string; branch: string; brief: string }> {
-    const payload =
-      await this.sendNamespacedCorrelatedSessionRequest<"project.ticket.start.response">({
-        requestId,
-        message: { type: "project.ticket.start.request", ticketId, projectIds },
-      });
-    if (!payload.accepted || !payload.path || !payload.projectId || !payload.branch) {
-      throw new Error(payload.error ?? "startProjectTicket rejected");
-    }
-    return {
-      path: payload.path,
-      projectId: payload.projectId,
-      branch: payload.branch,
-      brief: payload.brief ?? "",
-    };
-  }
-
   /** Prepares a project group's own folder, linking each of its repositories. */
   async prepareProjectGroupHome(
     groupId: string,

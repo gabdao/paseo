@@ -5,7 +5,7 @@ import {
   prepareProjectFolder,
   projectFolderName,
   taskRepositoryNames,
-  type TaskRepository,
+  type ProjectRepository,
 } from "./project-tasks.js";
 import type { PersistedProjectRecord } from "./workspace-registry.js";
 
@@ -16,7 +16,7 @@ import type { PersistedProjectRecord } from "./workspace-registry.js";
 export interface ProjectHome {
   folder: string;
   /** The project's repositories as its folders name them, in that order. */
-  repositories: Omit<TaskRepository, "changes">[];
+  repositories: ProjectRepository[];
   /** The repository records, in the same order. */
   members: PersistedProjectRecord[];
 }
@@ -43,11 +43,6 @@ export async function ensureProjectHome(input: {
   }
   await prepareProjectFolder({ folder, projectName: input.group.name, repositories });
   return { folder, repositories, members };
-}
-
-/** The folder a ticket of the project is worked in. */
-export function ticketFolder(home: ProjectHome, slug: string): string {
-  return path.join(home.folder, "tickets", slug);
 }
 
 async function freeFolder(

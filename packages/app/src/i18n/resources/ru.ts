@@ -1353,12 +1353,7 @@ export const ru: TranslationResources = {
       repositories: "Репозитории",
     },
     tickets: {
-      start: "Начать",
-      startTitle: "Начать тикет",
-      startRepositories: "Репозитории, которые меняет работа",
-      startNoRepository: "В проекте пока нет репозиториев: добавьте их во вкладке «Репозитории».",
-      startHint:
-        "Каждый отмеченный репозиторий получает копию в ветке тикета; остальные доступны для чтения. Беседа начинается с тикета на последней использованной модели.",
+      send: "Send to the conversation",
       byStatus: "По статусу",
       byLabel: "По метке",
       noLabel: "Без метки",
@@ -1489,7 +1484,6 @@ export const ru: TranslationResources = {
       expand: "Развернуть",
       collapse: "Свернуть",
       newConversation: "Новая беседа",
-      newConversationIn: "Новая беседа в",
       chooseRepositories: "Выбрать репозитории…",
       addRepository: "Добавить репозиторий…",
       open: "Открыть проект",

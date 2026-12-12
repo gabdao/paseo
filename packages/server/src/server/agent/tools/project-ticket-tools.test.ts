@@ -38,7 +38,6 @@ const project = (projectId: string, rootPath: string, group: string | null) =>
     updatedAt: "2026-12-01T00:00:00Z",
   });
 const handlers = new Map<string, (input: never) => Promise<PaseoToolResult>>();
-const created: Array<[string, string, string]> = [];
 const call = async (name: string, input: unknown) =>
   (await handlers.get(name)!(input as never)).structuredContent as Record<string, unknown>;
 
@@ -54,11 +53,6 @@ beforeAll(async () => {
     registerTool: (name, _config, handler) => handlers.set(name, handler),
     paseoHome: home,
     callerProject: async () => projects[0]!,
-    listProjects: async () => projects,
-    createDirectoryWorkspace: async (cwd, title, projectId) => {
-      created.push([cwd, title, projectId]);
-      return { workspaceId: "wks_0000000000000001" };
-    },
   });
 });
 
@@ -89,25 +83,5 @@ describe("project ticket tools", () => {
     await expect(
       call("update_ticket", { ticketId: elsewhere!.ticketId, status: "done" }),
     ).rejects.toThrow("isn't one of this project's tickets");
-  });
-
-  it("starts a ticket: a worktree for the named repository, a workspace, and the brief", async () => {
-    const { ticket } = (await call("create_ticket", { title: "Fix login" })) as {
-      ticket: { ticketId: string };
-    };
-    const started = await call("start_ticket", {
-      ticketId: ticket.ticketId,
-      repositories: ["web"],
-    });
-    expect(started).toMatchObject({ workspaceId: "wks_0000000000000001" });
-    expect(String(started.brief)).toContain("web/: worktrees on the branch");
-    expect(String(started.brief)).toContain("api/: links to the developer's own checkouts");
-    expect(created.at(-1)).toEqual([started.path, "Fix login", "prj_web"]);
-    expect(await call("list_tickets", { status: "in_progress" })).toMatchObject({
-      tickets: [{ title: "Fix login" }],
-    });
-    await expect(
-      call("start_ticket", { ticketId: ticket.ticketId, repositories: ["nope"] }),
-    ).rejects.toThrow("Its repositories: api, web");
   });
 });

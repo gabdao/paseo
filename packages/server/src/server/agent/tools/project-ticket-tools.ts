@@ -1,16 +1,14 @@
 import { z } from "zod";
 import { ensureValidJson } from "../../json-utils.js";
 import { PROJECT_TICKET_STATUSES, projectGroupStoreFor } from "../../project-groups.js";
-import { ensureProjectHome, ticketFolder } from "../../project-home.js";
-import { prepareTaskFolder, taskBrief, taskSlug } from "../../project-tasks.js";
 import type { PersistedProjectRecord } from "../../workspace-registry.js";
 import { PaseoToolInputError, type PaseoToolConfig, type PaseoToolResult } from "./types.js";
 
-// The agent tools for the user's project tickets (project-groups.ts): an agent sees, writes and
-// starts the tickets of the project its conversation belongs to, the project being the group of
+// The agent tools for the user's project tickets (project-groups.ts): an agent sees and writes
+// the tickets of the project its conversation belongs to, the project being the group of
 // the repository its workspace is in.
 
-type TicketToolName = "list_tickets" | "create_ticket" | "update_ticket" | "start_ticket";
+type TicketToolName = "list_tickets" | "create_ticket" | "update_ticket";
 
 export interface ProjectTicketToolDependencies {
   registerTool: (
@@ -22,10 +20,6 @@ export interface ProjectTicketToolDependencies {
   paseoHome: string | undefined;
   /** The repository record of the caller's workspace; throws when the caller has none. */
   callerProject: () => Promise<PersistedProjectRecord>;
-  listProjects: () => Promise<PersistedProjectRecord[]>;
-  createDirectoryWorkspace:
-    | ((cwd: string, title: string, projectId: string) => Promise<{ workspaceId: string }>)
-    | undefined;
 }
 
 const StatusSchema = z.enum(PROJECT_TICKET_STATUSES);
@@ -143,80 +137,4 @@ export function registerProjectTicketTools(deps: ProjectTicketToolDependencies):
       return reply({ ticket: saved });
     },
   );
-
-  deps.registerTool(
-    "start_ticket",
-    {
-      title: "Start ticket",
-      description:
-        "Prepare the work on a ticket of this conversation's project, as the developer's Start button does: a folder with a git worktree on the ticket's branch for each repository the work changes, the project's other repositories linked there to be read, and a workspace in it. The ticket goes in progress. To start its conversation, call create_agent with the returned workspaceId and brief as the initial prompt.",
-      inputSchema: {
-        ticketId: z.string().min(1).describe("From list_tickets."),
-        repositories: z
-          .array(z.string())
-          .optional()
-          .describe(
-            "Names of the repositories the work changes (folder or display names); all of the project's by default.",
-          ),
-      },
-    },
-    async (input: { ticketId: string; repositories?: string[] }) => {
-      if (!deps.paseoHome || !deps.createDirectoryWorkspace) {
-        throw new PaseoToolInputError("Starting a ticket isn't available here");
-      }
-      const ticket = await ownTicket(input.ticketId);
-      const group = await store().get(ticket.groupId);
-      if (!group) throw new PaseoToolInputError("The project is gone");
-      const home = await ensureProjectHome({
-        paseoHome: deps.paseoHome,
-        group,
-        projects: await deps.listProjects(),
-      });
-      const wanted = input.repositories?.map((name) => name.toLowerCase());
-      const repositories = home.repositories.map((repository, index) => ({
-        ...repository,
-        changes:
-          !wanted ||
-          wanted.includes(repository.name.toLowerCase()) ||
-          wanted.includes(projectName(home.members[index]!).toLowerCase()),
-      }));
-      const changed = home.members.filter((_, index) => repositories[index]!.changes);
-      if (changed.length === 0) {
-        throw new PaseoToolInputError(
-          `None of these is a repository of the project: ${(input.repositories ?? []).join(", ")}. Its repositories: ${home.repositories.map((repository) => repository.name).join(", ")}`,
-        );
-      }
-      const slug = taskSlug(ticket.title, ticket.ticketId);
-      const task = await prepareTaskFolder({
-        folder: ticketFolder(home, slug),
-        slug,
-        repositories,
-      });
-      if (ticket.status !== "in_progress") {
-        await store().saveTicket({ ...ticket, status: "in_progress" });
-      }
-      const workspace = await deps.createDirectoryWorkspace(
-        task.path,
-        ticket.title,
-        changed[0]!.projectId,
-      );
-      return reply({
-        workspaceId: workspace.workspaceId,
-        path: task.path,
-        branch: task.branch,
-        brief: taskBrief({
-          title: ticket.title,
-          description: ticket.description,
-          labels: ticket.labels,
-          folder: task.path,
-          branch: task.branch,
-          repositories,
-        }),
-      });
-    },
-  );
-}
-
-function projectName(project: PersistedProjectRecord): string {
-  return project.customName ?? project.displayName;
 }

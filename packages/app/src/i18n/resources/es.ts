@@ -1371,12 +1371,7 @@ export const es: TranslationResources = {
       repositories: "Repositorios",
     },
     tickets: {
-      start: "Empezar",
-      startTitle: "Empezar el ticket",
-      startRepositories: "Repositorios que cambia el trabajo",
-      startNoRepository: "Este proyecto aún no tiene repositorios: añade uno en Repositorios.",
-      startHint:
-        "Cada repositorio marcado tiene su copia en la rama del ticket; los demás están para leerse. La conversación empieza con el ticket, en el último modelo usado.",
+      send: "Send to the conversation",
       byStatus: "Por estado",
       byLabel: "Por etiqueta",
       noLabel: "Sin etiqueta",
@@ -1506,7 +1501,6 @@ export const es: TranslationResources = {
       expand: "Desplegar",
       collapse: "Plegar",
       newConversation: "Nueva conversación",
-      newConversationIn: "Nueva conversación en",
       chooseRepositories: "Elegir repositorios…",
       addRepository: "Añadir un repositorio…",
       open: "Abrir proyecto",

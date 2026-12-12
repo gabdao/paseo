@@ -3987,10 +3987,6 @@ function createToolCatalog(
       }
       return project;
     },
-    listProjects: async () => (await options.projectRegistry?.list()) ?? [],
-    createDirectoryWorkspace: options.createDirectoryWorkspace
-      ? (cwd, title, projectId) => options.createDirectoryWorkspace!(cwd, title, projectId)
-      : undefined,
   });
 
   registerPluginTools({

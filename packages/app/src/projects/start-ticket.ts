@@ -2,67 +2,36 @@ import { useCallback } from "react";
 import { router, type Href } from "expo-router";
 import type { ProjectTicket } from "@getpaseo/protocol/messages";
 import { useFormPreferences } from "@/hooks/use-form-preferences";
-import { normalizeWorkspaceDescriptor } from "@/stores/session-store";
+import { normalizeWorkspaceDescriptor, useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 
-// Starting work in a project. A ticket: the host prepares the ticket's folder (a worktree for each repository the
-// work changes, the project's other repositories linked), then a workspace is made there with a
-// conversation whose first message is the ticket, on the provider and model last used to start
-// one, and the conversation opens. A free conversation about the project works in the project's
-// own folder, where every repository is linked.
+// A project's conversation: one conversation per project, working in the project's folder where
+// each of its repositories is linked. Opening it finds the newest conversation already there, or
+// starts one on the provider and model last used; a message (a ticket sent to it) is posted to it.
 
-/** Starts `ticket` of the project on `serverId`, changing the repositories `projectIds`. */
-export function useStartTicket(): (input: {
-  serverId: string;
-  ticket: ProjectTicket;
-  projectIds: string[];
-}) => Promise<void> {
-  const { preferences } = useFormPreferences();
-  return useCallback(
-    async ({ serverId, ticket, projectIds }) => {
-      const client = getHostRuntimeStore().getClient(serverId);
-      if (!client) throw new Error("This host isn't connected");
-      const task = await client.startProjectTicket(ticket.ticketId, projectIds);
-      const provider = preferences.provider ?? "claude";
-      const chosen = preferences.providerPreferences?.[provider];
-      const payload = await client.createWorkspace({
-        source: { kind: "directory", path: task.path, projectId: task.projectId },
-        title: ticket.title,
-        idempotencyKey: `ticket:${ticket.ticketId}:${Date.now()}`,
-        agent: {
-          config: {
-            provider,
-            cwd: task.path,
-            ...(chosen?.model ? { model: chosen.model } : {}),
-            ...(chosen?.mode ? { modeId: chosen.mode } : {}),
-          },
-          initialPrompt: task.brief,
-        },
-      });
-      if (payload.error || !payload.workspace) {
-        throw new Error(payload.error ?? "The ticket's workspace couldn't be made");
-      }
-      const workspace = normalizeWorkspaceDescriptor(payload.workspace);
-      getHostRuntimeStore().acceptWorkspaceSnapshots(serverId, [workspace]);
-      router.navigate(buildHostWorkspaceRoute(serverId, workspace.id) as Href);
-    },
-    [preferences],
-  );
-}
-
-/** Opens a conversation about the whole project, in its own folder where every repository is linked. */
-export function useStartProjectConversation(): (input: {
+/** Opens the project's conversation, posting `message` to it when one is given. */
+export function useOpenProjectConversation(): (input: {
   serverId: string;
   groupId: string;
   projectName: string;
+  message?: string;
 }) => Promise<void> {
   const { preferences } = useFormPreferences();
   return useCallback(
-    async ({ serverId, groupId, projectName }) => {
+    async ({ serverId, groupId, projectName, message }) => {
       const client = getHostRuntimeStore().getClient(serverId);
       if (!client) throw new Error("This host isn't connected");
       const home = await client.prepareProjectGroupHome(groupId);
+      const agents = useSessionStore.getState().sessions[serverId]?.agents;
+      const existing = [...(agents?.values() ?? [])]
+        .filter((agent) => agent.cwd === home.path && !agent.archivedAt && agent.workspaceId)
+        .sort((a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime())[0];
+      if (existing?.workspaceId) {
+        if (message) await client.sendAgentMessage(existing.id, message);
+        router.navigate(buildHostWorkspaceRoute(serverId, existing.workspaceId) as Href);
+        return;
+      }
       const provider = preferences.provider ?? "claude";
       const chosen = preferences.providerPreferences?.[provider];
       const payload = await client.createWorkspace({
@@ -76,6 +45,7 @@ export function useStartProjectConversation(): (input: {
             ...(chosen?.model ? { model: chosen.model } : {}),
             ...(chosen?.mode ? { modeId: chosen.mode } : {}),
           },
+          ...(message ? { initialPrompt: message } : {}),
         },
       });
       if (payload.error || !payload.workspace) {
@@ -87,4 +57,13 @@ export function useStartProjectConversation(): (input: {
     },
     [preferences],
   );
+}
+
+/** A ticket as a message to the project's conversation. */
+export function ticketMessage(ticket: ProjectTicket): string {
+  const lines = [`Ticket: ${ticket.title}`];
+  if (ticket.description.trim()) lines.push("", ticket.description.trim());
+  if (ticket.labels?.length) lines.push("", `Labels: ${ticket.labels.join(", ")}`);
+  lines.push("", `(ticket ${ticket.ticketId}, status ${ticket.status})`);
+  return lines.join("\n");
 }

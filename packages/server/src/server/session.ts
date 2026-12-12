@@ -216,8 +216,8 @@ import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./projec
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import { checkoutFromPersistedWorkspacePlacement } from "./workspace-registry-model.js";
 import { projectGroupStoreFor } from "./project-groups.js";
-import { folderRepositories, prepareTaskFolder, taskBrief, taskSlug } from "./project-tasks.js";
-import { ensureProjectHome, ticketFolder } from "./project-home.js";
+import { folderRepositories } from "./project-tasks.js";
+import { ensureProjectHome } from "./project-home.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
 import {
   resolveProjectDisplayName,
@@ -3099,8 +3099,6 @@ export class Session {
         return this.handleProjectTicketSaveRequest(msg);
       case "project.ticket.delete.request":
         return this.handleProjectTicketDeleteRequest(msg);
-      case "project.ticket.start.request":
-        return this.handleProjectTicketStartRequest(msg);
       case "project.group.home.request":
         return this.handleProjectGroupHomeRequest(msg);
       case "folder.repositories.request":
@@ -4724,83 +4722,6 @@ export class Session {
           error: getErrorMessageOr(error, "Failed to delete the ticket"),
         },
       });
-    }
-  }
-
-  /**
-   * Prepares the folder a ticket is worked in (project-tasks.ts) and puts the ticket in progress.
-   * The client then makes the workspace and its conversation there.
-   */
-  private async handleProjectTicketStartRequest(
-    request: Extract<SessionInboundMessage, { type: "project.ticket.start.request" }>,
-  ): Promise<void> {
-    const { ticketId, requestId } = request;
-    const reject = (error: string) =>
-      this.emit({
-        type: "project.ticket.start.response",
-        payload: {
-          requestId,
-          ticketId,
-          accepted: false,
-          path: null,
-          projectId: null,
-          branch: null,
-          brief: null,
-          error,
-        },
-      });
-    try {
-      const store = projectGroupStoreFor(this.paseoHome);
-      const ticket = await store.getTicket(ticketId);
-      if (!ticket) return reject("Ticket not found");
-      const group = await store.get(ticket.groupId);
-      if (!group) return reject("Project not found");
-      const projects = await this.projectRegistry.list();
-      const inGroup = projects.filter(
-        (project) => project.groupId === ticket.groupId && !project.archivedAt,
-      );
-      const chosen = inGroup.filter((project) => request.projectIds.includes(project.projectId));
-      if (chosen.length === 0) return reject("Choose at least one repository to change");
-      const home = await ensureProjectHome({ paseoHome: this.paseoHome, group, projects });
-      const repositories = home.repositories.map((repository, index) => ({
-        ...repository,
-        changes: chosen.includes(home.members[index]!),
-      }));
-      const slug = taskSlug(ticket.title, ticket.ticketId);
-      const task = await prepareTaskFolder({
-        folder: ticketFolder(home, slug),
-        slug,
-        repositories,
-      });
-      if (ticket.status !== "in_progress") {
-        await store.saveTicket({ ...ticket, status: "in_progress" });
-      }
-      this.emit({
-        type: "project.ticket.start.response",
-        payload: {
-          requestId,
-          ticketId,
-          accepted: true,
-          path: task.path,
-          projectId: chosen[0]!.projectId,
-          branch: task.branch,
-          brief: taskBrief({
-            title: ticket.title,
-            description: ticket.description,
-            labels: ticket.labels,
-            folder: task.path,
-            branch: task.branch,
-            repositories,
-          }),
-          error: null,
-        },
-      });
-    } catch (error) {
-      this.sessionLogger.error(
-        { err: error, ticketId, requestId },
-        "session: project.ticket.start.request error",
-      );
-      reject(getErrorMessageOr(error, "Failed to start the ticket"));
     }
   }
 

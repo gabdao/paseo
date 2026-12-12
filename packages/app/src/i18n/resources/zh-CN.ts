@@ -1326,12 +1326,7 @@ export const zhCN: TranslationResources = {
       repositories: "仓库",
     },
     tickets: {
-      start: "开始",
-      startTitle: "开始工单",
-      startRepositories: "此工作要修改的仓库",
-      startNoRepository: "此项目还没有仓库：请在“仓库”中添加。",
-      startHint:
-        "每个勾选的仓库都会在工单分支上获得一份副本；其他仓库仅供阅读。对话以工单开始，使用上次的模型。",
+      send: "Send to the conversation",
       byStatus: "按状态",
       byLabel: "按标签",
       noLabel: "无标签",
@@ -1461,7 +1456,6 @@ export const zhCN: TranslationResources = {
       expand: "展开",
       collapse: "折叠",
       newConversation: "新对话",
-      newConversationIn: "新对话位于",
       chooseRepositories: "选择仓库…",
       addRepository: "添加仓库…",
       open: "打开项目",

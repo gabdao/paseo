@@ -1341,12 +1341,7 @@ export const ko: TranslationResources = {
       repositories: "저장소",
     },
     tickets: {
-      start: "시작",
-      startTitle: "티켓 시작",
-      startRepositories: "작업이 변경하는 저장소",
-      startNoRepository: "이 프로젝트에는 아직 저장소가 없습니다. 저장소 탭에서 추가하세요.",
-      startHint:
-        "선택한 저장소마다 티켓 브랜치의 복사본이 만들어지고, 나머지는 읽기용입니다. 대화는 마지막으로 사용한 모델에서 티켓으로 시작합니다.",
+      send: "Send to the conversation",
       byStatus: "상태별",
       byLabel: "라벨별",
       noLabel: "라벨 없음",
@@ -1476,7 +1471,6 @@ export const ko: TranslationResources = {
       expand: "펼치기",
       collapse: "접기",
       newConversation: "새 대화",
-      newConversationIn: "새 대화 위치",
       chooseRepositories: "저장소 선택…",
       addRepository: "저장소 추가…",
       open: "프로젝트 열기",

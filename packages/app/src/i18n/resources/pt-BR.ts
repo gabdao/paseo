@@ -1361,12 +1361,7 @@ export const ptBR: TranslationResources = {
       repositories: "Repositórios",
     },
     tickets: {
-      start: "Iniciar",
-      startTitle: "Iniciar o ticket",
-      startRepositories: "Repositórios que o trabalho altera",
-      startNoRepository: "Este projeto ainda não tem repositórios: adicione um em Repositórios.",
-      startHint:
-        "Cada repositório marcado ganha uma cópia no branch do ticket; os outros ficam para leitura. A conversa começa com o ticket, no último modelo usado.",
+      send: "Send to the conversation",
       byStatus: "Por status",
       byLabel: "Por etiqueta",
       noLabel: "Sem etiqueta",
@@ -1496,7 +1491,6 @@ export const ptBR: TranslationResources = {
       expand: "Expandir",
       collapse: "Recolher",
       newConversation: "Nova conversa",
-      newConversationIn: "Nova conversa em",
       chooseRepositories: "Escolher repositórios…",
       addRepository: "Adicionar um repositório…",
       open: "Abrir projeto",

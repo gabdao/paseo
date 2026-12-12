@@ -22,14 +22,13 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { useToast } from "@/contexts/toast-context";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
-import { useStartProjectConversation } from "@/projects/start-ticket";
+import { useOpenProjectConversation } from "@/projects/start-ticket";
 import type {
   SidebarProjectEntry,
   SidebarWorkspacePlacement,
@@ -37,12 +36,12 @@ import type {
 import { useProjectGroupActions, type ProjectGroupView } from "@/projects/project-groups";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { toErrorMessage } from "@/utils/error-messages";
-import { buildNewWorkspaceRoute, buildProjectGroupRoute } from "@/utils/host-routes";
+import { buildProjectGroupRoute } from "@/utils/host-routes";
 import { folderCollapseKey, groupCollapseKey, splitGroupsByFolder } from "./sidebar-project-groups";
 
 // The top of the sidebar's project list: the user's projects, each with the conversations
 // (workspaces) of its repositories under it; the repositories themselves are on the project's page. A project's name opens its page (tickets and
-// repositories); its + starts a conversation in one of its repositories; its menu renames or
+// repositories); its + opens the project's conversation or adds a repository; its menu renames or
 // deletes it. Repositories in no project stay in the list below.
 
 type NameSheet =
@@ -94,7 +93,6 @@ export function SidebarProjectGroupSection({
           group={group}
           collapsed={collapsed}
           selected={group.key === activeGroupKey}
-          repositories={repositories}
           onToggleCollapsed={onToggleCollapsed}
           onSheet={setNameSheet}
           onNavigate={onNavigate}
@@ -166,7 +164,6 @@ function ProjectGroupRow({
   group,
   collapsed,
   selected,
-  repositories,
   onToggleCollapsed,
   onSheet,
   onNavigate,
@@ -174,7 +171,6 @@ function ProjectGroupRow({
   group: ProjectGroupView;
   collapsed: boolean;
   selected: boolean;
-  repositories: readonly SidebarProjectEntry[];
   onToggleCollapsed: (key: string) => void;
   onSheet: (sheet: NameSheet) => void;
   onNavigate?: () => void;
@@ -190,31 +186,15 @@ function ProjectGroupRow({
     onNavigate?.();
     router.navigate(buildProjectGroupRoute(group.serverId, group.groupId) as Href);
   }, [group.groupId, group.serverId, onNavigate]);
-  const startIn = useCallback(
-    (repository: SidebarProjectEntry) => {
-      const placement = repository.hosts.find((host) => host.serverId === group.serverId);
-      if (!placement) return;
-      onNavigate?.();
-      router.navigate(
-        buildNewWorkspaceRoute({
-          serverId: group.serverId,
-          sourceDirectory: placement.iconWorkingDir,
-          displayName: repository.projectName,
-          projectId: placement.projectId,
-        }) as Href,
-      );
-    },
-    [group.serverId, onNavigate],
-  );
-  const startConversation = useStartProjectConversation();
-  const startProjectConversation = useCallback(() => {
+  const openConversation = useOpenProjectConversation();
+  const openProjectConversation = useCallback(() => {
     onNavigate?.();
-    startConversation({
+    openConversation({
       serverId: group.serverId,
       groupId: group.groupId,
       projectName: group.name,
     }).catch((error) => toast.error(toErrorMessage(error)));
-  }, [group.groupId, group.name, group.serverId, onNavigate, startConversation, toast]);
+  }, [group.groupId, group.name, group.serverId, onNavigate, openConversation, toast]);
   const openAddRepository = useOpenAddProject();
   const addRepository = useCallback(
     () => openAddRepository(group.serverId, group.groupId),
@@ -276,21 +256,12 @@ function ProjectGroupRow({
         >
           <DropdownMenuItem
             leading={chatIcon}
-            onSelect={startProjectConversation}
+            onSelect={openProjectConversation}
             testID={`sidebar-project-group-converse-${group.groupId}`}
           >
             {t("sidebar.projectGroups.projectConversation")}
           </DropdownMenuItem>
-          {repositories.length > 0 ? <DropdownMenuSeparator /> : null}
-          <DropdownMenuLabel>{t("sidebar.projectGroups.newConversationIn")}</DropdownMenuLabel>
-          {repositories.map((repository) => (
-            <StartInRepositoryItem
-              key={repository.viewKey}
-              repository={repository}
-              onStart={startIn}
-            />
-          ))}
-          {repositories.length > 0 ? <DropdownMenuSeparator /> : null}
+          <DropdownMenuSeparator />
           <DropdownMenuItem leading={folderPlusIcon} onSelect={addRepository}>
             {t("sidebar.projectGroups.addRepository")}
           </DropdownMenuItem>
@@ -414,25 +385,6 @@ function FolderRow({
 
 const COLLAPSED = { expanded: false };
 const EXPANDED = { expanded: true };
-
-/** "New conversation in" one of the project's repositories. */
-function StartInRepositoryItem({
-  repository,
-  onStart,
-}: {
-  repository: SidebarProjectEntry;
-  onStart: (repository: SidebarProjectEntry) => void;
-}) {
-  const handleSelect = useCallback(() => onStart(repository), [onStart, repository]);
-  return (
-    <DropdownMenuItem
-      onSelect={handleSelect}
-      testID={`sidebar-project-group-start-in-${repository.viewKey}`}
-    >
-      {repository.projectName}
-    </DropdownMenuItem>
-  );
-}
 
 /**
  * Asks for a name: a new project's, a project's new name, the folder to move a project to (with

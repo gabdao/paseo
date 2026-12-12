@@ -1290,15 +1290,6 @@ export const ProjectTicketDeleteRequestSchema = z.object({
   requestId: z.string(),
 });
 
-// Prepares the folder a ticket is worked in: a worktree on the ticket's branch for each repository
-// in projectIds, a link to each other repository of the project. The ticket goes in progress.
-export const ProjectTicketStartRequestSchema = z.object({
-  type: z.literal("project.ticket.start.request"),
-  ticketId: z.string(),
-  projectIds: z.array(z.string()),
-  requestId: z.string(),
-});
-
 // Prepares a project group's own folder, linking each of its repositories, for a conversation
 // about the whole project.
 export const ProjectGroupHomeRequestSchema = z.object({
@@ -2740,22 +2731,6 @@ export const ProjectTicketDeleteResponseSchema = z.object({
   }),
 });
 
-export const ProjectTicketStartResponseSchema = z.object({
-  type: z.literal("project.ticket.start.response"),
-  payload: z.object({
-    requestId: z.string(),
-    ticketId: z.string(),
-    accepted: z.boolean(),
-    // The task's folder, the repository its workspace belongs to, its branch, and the first
-    // message of its conversation.
-    path: z.string().nullable(),
-    projectId: z.string().nullable(),
-    branch: z.string().nullable(),
-    brief: z.string().nullable(),
-    error: z.string().nullable(),
-  }),
-});
-
 export const ProjectGroupHomeResponseSchema = z.object({
   type: z.literal("project.group.home.response"),
   payload: z.object({
@@ -4134,7 +4109,6 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProjectTicketListRequestSchema,
   ProjectTicketSaveRequestSchema,
   ProjectTicketDeleteRequestSchema,
-  ProjectTicketStartRequestSchema,
   ProjectGroupHomeRequestSchema,
   FolderRepositoriesRequestSchema,
   ProjectIconSetRequestSchema,
@@ -8696,7 +8670,6 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   ProjectTicketListResponseSchema,
   ProjectTicketSaveResponseSchema,
   ProjectTicketDeleteResponseSchema,
-  ProjectTicketStartResponseSchema,
   ProjectGroupHomeResponseSchema,
   FolderRepositoriesResponseSchema,
   ProjectIconSetResponseSchema,

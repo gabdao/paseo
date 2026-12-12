@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { projectGroupStoreFor } from "./project-groups.js";
-import { ensureProjectHome, ticketFolder } from "./project-home.js";
+import { ensureProjectHome } from "./project-home.js";
 import { createPersistedProjectRecord } from "./workspace-registry.js";
 
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), "paseo-home-")));
@@ -31,7 +31,6 @@ describe("a project's folder", () => {
     expect(first.folder).toBe(path.join(home, "project-folders", "Predicta"));
     expect(first.repositories.map((repository) => repository.name)).toEqual(["web"]);
     expect(readlinkSync(path.join(first.folder, "web"))).toBe(path.join(root, "repos", "web"));
-    expect(ticketFolder(first, "fix-1")).toBe(path.join(first.folder, "tickets", "fix-1"));
 
     const renamed = (await store.save({ groupId: group.groupId, name: "Predicta 2" }))!;
     expect((await ensureProjectHome({ paseoHome: home, group: renamed, projects })).folder).toBe(

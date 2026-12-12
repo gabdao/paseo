@@ -1352,8 +1352,8 @@ export const fr: TranslationResources = {
   },
   projectPage: {
     conversations: {
-      hint: "Toutes les conversations des dépôts du projet, travail sur les tickets compris.",
-      new: "Nouvelle conversation de projet",
+      hint: "Toutes les conversations du projet, la sienne comprise.",
+      new: "Conversation du projet",
       none: "Aucune conversation pour l’instant.",
     },
     loading: "Projet",
@@ -1363,12 +1363,7 @@ export const fr: TranslationResources = {
       repositories: "Dépôts",
     },
     tickets: {
-      start: "Démarrer",
-      startTitle: "Démarrer le ticket",
-      startRepositories: "Dépôts que le travail modifie",
-      startNoRepository: "Ce projet n’a pas encore de dépôt : ajoutez-en un dans Dépôts.",
-      startHint:
-        "Chaque dépôt coché reçoit sa copie sur la branche du ticket ; les autres sont là pour être lus. La conversation démarre avec le ticket, sur le dernier modèle utilisé.",
+      send: "Envoyer à la conversation",
       byStatus: "Par statut",
       byLabel: "Par étiquette",
       noLabel: "Sans étiquette",
@@ -1472,7 +1467,7 @@ export const fr: TranslationResources = {
       clear: "Effacer les filtres",
     },
     projectGroups: {
-      projectConversation: "Nouvelle conversation de projet",
+      projectConversation: "Conversation du projet",
       moveToFolder: "Déplacer dans un dossier…",
       newFolder: "Ou un nouveau dossier",
       folderPlaceholder: "Nom du dossier",
@@ -1499,7 +1494,6 @@ export const fr: TranslationResources = {
       expand: "Déplier",
       collapse: "Replier",
       newConversation: "Nouvelle conversation",
-      newConversationIn: "Nouvelle conversation dans",
       chooseRepositories: "Choisir les dépôts…",
       addRepository: "Ajouter un dépôt…",
       open: "Ouvrir le projet",
