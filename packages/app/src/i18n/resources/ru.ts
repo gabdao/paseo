@@ -960,6 +960,7 @@ export const ru: TranslationResources = {
       hideFolderTree: "Скрыть дерево папок",
     },
     git: {
+      repository: "Репозиторий",
       actions: {
         moreOptions: "Дополнительные параметры",
         moreActions: "Дополнительные действия",

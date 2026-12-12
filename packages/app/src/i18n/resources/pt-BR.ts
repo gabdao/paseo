@@ -955,6 +955,7 @@ export const ptBR: TranslationResources = {
       hideFolderTree: "Ocultar árvore de pastas",
     },
     git: {
+      repository: "Repositório",
       actions: {
         moreOptions: "Mais opções",
         moreActions: "Mais ações",

@@ -947,6 +947,7 @@ export const zhCN: TranslationResources = {
       hideFolderTree: "隐藏文件夹树",
     },
     git: {
+      repository: "仓库",
       actions: {
         moreOptions: "更多选项",
         moreActions: "更多操作",

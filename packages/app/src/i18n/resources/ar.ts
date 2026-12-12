@@ -951,6 +951,7 @@ export const ar: TranslationResources = {
       hideFolderTree: "إخفاء شجرة المجلدات",
     },
     git: {
+      repository: "المستودع",
       actions: {
         moreOptions: "المزيد من الخيارات",
         moreActions: "المزيد من الإجراءات",

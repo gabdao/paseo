@@ -955,6 +955,7 @@ export const ja: TranslationResources = {
       hideFolderTree: "フォルダツリーを非表示",
     },
     git: {
+      repository: "リポジトリ",
       actions: {
         moreOptions: "その他のオプション",
         moreActions: "その他のアクション",

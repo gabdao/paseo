@@ -951,6 +951,7 @@ export const ko: TranslationResources = {
       hideFolderTree: "폴더 트리 숨기기",
     },
     git: {
+      repository: "저장소",
       actions: {
         moreOptions: "옵션 더 보기",
         moreActions: "작업 더 보기",

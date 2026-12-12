@@ -960,6 +960,7 @@ export const fr: TranslationResources = {
       hideFolderTree: "Masquer l’arborescence des dossiers",
     },
     git: {
+      repository: "Dépôt",
       actions: {
         moreOptions: "Plus d’options",
         moreActions: "Plus d’actions",

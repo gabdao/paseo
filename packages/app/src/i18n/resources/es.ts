@@ -959,6 +959,7 @@ export const es: TranslationResources = {
       hideFolderTree: "Ocultar árbol de carpetas",
     },
     git: {
+      repository: "Repositorio",
       actions: {
         moreOptions: "Más opciones",
         moreActions: "Más acciones",

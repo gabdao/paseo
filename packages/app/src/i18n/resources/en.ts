@@ -948,6 +948,7 @@ export const en = {
       hideFolderTree: "Hide folder tree",
     },
     git: {
+      repository: "Repository",
       actions: {
         moreOptions: "More options",
         moreActions: "More actions",
