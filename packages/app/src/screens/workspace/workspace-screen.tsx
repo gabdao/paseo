@@ -63,6 +63,7 @@ import {
 } from "@/components/ui/floating-panel-portal";
 import { SplitContainer } from "@/components/split-container";
 import { RetainedPanel } from "@/components/retained-panel";
+import { useWorkspaceHasChanges } from "@/panels/changes/repository-choice";
 import { WorkspaceActions } from "@/git/workspace-actions";
 import { WorkspaceOpenInEditorButton } from "@/workspace/open-in-editor/button";
 import { WorkspaceScriptsButton, useWorkspaceScriptActions } from "@/screens/workspace/scripts";
@@ -1291,6 +1292,11 @@ function WorkspaceScreenContent({
     workspace: workspaceDescriptor,
     checkoutState: workspaceHeaderCheckoutState,
   });
+  const hasChanges = useWorkspaceHasChanges(
+    normalizedServerId,
+    workspaceDirectory ?? null,
+    isGitCheckout,
+  );
   const showMobileAgent = usePanelStore((state) => state.showMobileAgent);
 
   const isExplorerSidebarShowing = useIsExplorerSidebarOpen({
@@ -2325,7 +2331,7 @@ function WorkspaceScreenContent({
           handleCreateBrowserTab({ paneId });
           return;
         case "paseo/workspace.tab.target.changes":
-          if (persistenceKey && isGitCheckout) {
+          if (persistenceKey && hasChanges) {
             openExplorerSidebarView({
               isCompact: isMobile,
               workspaceKey: persistenceKey,
@@ -2350,7 +2356,7 @@ function WorkspaceScreenContent({
       focusedPaneTabState.pane?.id,
       handleCreateBrowserTab,
       handleCreateDraftTab,
-      isGitCheckout,
+      hasChanges,
       isMobile,
       persistenceKey,
     ],
@@ -2927,19 +2933,13 @@ function WorkspaceScreenContent({
   const showCreateBrowserTab = getIsElectron();
   const newTabLauncher = useMemo<NewTabLauncher>(
     () => ({
-      showChanges: isGitCheckout,
+      showChanges: hasChanges,
       showPullRequest: hasPullRequest,
       showBrowser: showCreateBrowserTab,
       terminalDisabled: createTerminalDisabled,
       launch: launchWorkspaceTab,
     }),
-    [
-      createTerminalDisabled,
-      hasPullRequest,
-      isGitCheckout,
-      launchWorkspaceTab,
-      showCreateBrowserTab,
-    ],
+    [createTerminalDisabled, hasPullRequest, hasChanges, launchWorkspaceTab, showCreateBrowserTab],
   );
   const focusedPaneIdOrUndefined = useMemo(() => focusedPaneId ?? undefined, [focusedPaneId]);
   const workspaceFloatingPanelPortalHostName = useMemo(

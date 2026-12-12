@@ -226,9 +226,10 @@ describe("resolveWorkspaceTabChipBackdrop", () => {
 
 import { shouldUseCompactWorkspaceHeader } from "./workspace-tab-layout";
 it.each([
-  [349, true],
-  [499, true],
-  [500, false],
+  [300, true],
+  [359, true],
+  [360, false],
+  [440, false],
   [800, false],
 ])("workspace width %s selects compact=%s", (width, compact) => {
   expect(shouldUseCompactWorkspaceHeader(width)).toBe(compact);
@@ -237,10 +238,10 @@ it.each([
 describe("desktop pane chrome", () => {
   it("replaces the pane header and rail together at the pane width boundary", () => {
     const full = ["workspace header", "pane tab rail"];
-    expect(selectWorkspaceChrome({ width: 440, compact: "pane dropdown", full })).toBe(
+    expect(selectWorkspaceChrome({ width: 340, compact: "pane dropdown", full })).toBe(
       "pane dropdown",
     );
-    expect(selectWorkspaceChrome({ width: 500, compact: "pane dropdown", full })).toBe(full);
+    expect(selectWorkspaceChrome({ width: 360, compact: "pane dropdown", full })).toBe(full);
     expect(selectWorkspaceChrome({ width: null, compact: "pane dropdown", full })).toBe(full);
   });
 });

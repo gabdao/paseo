@@ -50,3 +50,15 @@ export function useChosenRepository(workspaceKey: string): [string | null, (name
   );
   return [name, choose];
 }
+
+/**
+ * Whether a workspace has changes to show: a checkout does, and so does a folder that holds
+ * some (a project's or a ticket's), though it isn't one.
+ */
+export function useWorkspaceHasChanges(
+  serverId: string,
+  cwd: string | null,
+  isGitCheckout: boolean,
+): boolean {
+  return useFolderRepositories(serverId, cwd).length > 0 || isGitCheckout;
+}

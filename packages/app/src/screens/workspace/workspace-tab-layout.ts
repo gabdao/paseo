@@ -1,7 +1,11 @@
-import { COMPACT_CONTENT_WIDTH } from "@/constants/layout";
+/**
+ * Below this width a workspace's tab rail folds into a count badge. Lower than the composer's
+ * compact width, so the tabs stay in view with the explorer open beside a narrow window.
+ */
+export const WORKSPACE_TAB_RAIL_MIN_WIDTH = 360;
 
 export function shouldUseCompactWorkspaceHeader(width: number): boolean {
-  return width < COMPACT_CONTENT_WIDTH;
+  return width < WORKSPACE_TAB_RAIL_MIN_WIDTH;
 }
 
 export type WorkspaceTabCloseButtonPolicy = "all" | "none";
